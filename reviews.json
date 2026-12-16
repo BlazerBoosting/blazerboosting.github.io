@@ -4,13 +4,6 @@
  "reviews": [
   {
    "rating": 5,
-   "text": "fgddfgfdgfd",
-   "month": "2026-12",
-   "name": "blazer",
-   "owner": true
-  },
-  {
-   "rating": 5,
    "text": "amazing work",
    "month": "2026-12",
    "owner": true
