@@ -323,7 +323,7 @@ function month(n){return MONTHS[L][n-1]||""}
 function day(d,m){return d+(LANGS[L]==="de"?". ":LANGS[L]==="es"?" de ":" ")+month(m)}
 function when(y,m){return month(m)+(LANGS[L]==="es"?" de ":" ")+y}
 // Anonymous visit counting. See tiktok-shop/source/visits.js.
-var COUNT="https://blazerboosting.goatcounter.com",SHOW_FROM=1,told={},skip=location.hostname!=="blazerboosting.github.io"||!!navigator.webdriver;
+var COUNT="https://blazerboosting.goatcounter.com",SHOW_FROM=1,told={},skip=!/^((www.)?blazerboosting.store|blazerboosting.github.io)$/.test(location.hostname)||!!navigator.webdriver;
 try{if(/[?&]notme\b/.test(location.search))localStorage.setItem("notme","1");if(/[?&]countme\b/.test(location.search))localStorage.removeItem("notme");if(localStorage.getItem("notme"))skip=true}catch(e){}
 function tally(path,title){
   if(skip||told[path])return;told[path]=1;
