@@ -1,11 +1,12 @@
 {
- "count": 1,
- "average": 5,
+ "count": 0,
+ "average": null,
  "reviews": [
   {
    "rating": 5,
    "text": "amazing work",
-   "month": "2026-12"
+   "month": "2026-12",
+   "owner": true
   }
  ]
 }
