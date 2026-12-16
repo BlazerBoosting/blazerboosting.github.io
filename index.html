@@ -340,7 +340,7 @@ function month(n){return MONTHS[L][n-1]||""}
 function day(d,m){return d+(LANGS[L]==="de"?". ":LANGS[L]==="es"?" de ":" ")+month(m)}
 function when(y,m){return month(m)+(LANGS[L]==="es"?" de ":" ")+y}
 // Anonymous visit counting. See tiktok-shop/source/visits.js.
-var COUNT="https://blazerboosting.goatcounter.com",SHOW_FROM=1,told={},skip=!/^((www.)?blazerboosting.store|blazerboosting.github.io)$/.test(location.hostname)||!!navigator.webdriver;
+var COUNT="https://blazerboosting.goatcounter.com",SHOW_FROM=1,told={},skip=/[?&]ownertest\b/.test(location.search)||!/^((www.)?blazerboosting.store|blazerboosting.github.io)$/.test(location.hostname)||!!navigator.webdriver;
 try{if(/[?&]notme\b/.test(location.search))localStorage.setItem("notme","1");if(/[?&]countme\b/.test(location.search))localStorage.removeItem("notme");if(localStorage.getItem("notme"))skip=true}catch(e){}
 function tally(path,title){
   if(skip||told[path])return;told[path]=1;
@@ -368,6 +368,15 @@ function live(c){return Object.prototype.hasOwnProperty.call(PROMOS,c)&&new Date
 try{code=localStorage.getItem("code")||""}catch(e){}if(!live(code))code="";
 // ?tiktok and ?yt links add their code by themselves, unless another code is already on. The buyer can still remove it.
 if(!code&&$("sheet").showModal){var gift=/[?&]tiktok\b/.test(location.search)?"TIKTOK10":/[?&](yt|youtube)\b/.test(location.search)?"YOUTUBE10":"";if(live(gift)){code=gift;try{localStorage.setItem("code",code)}catch(e){}}}
+// Owner's test item, only with ?ownertest.
+if(/[?&]ownertest\b/.test(location.search)){
+  LINKS.ownertest={"name":"Owner test (nothing to do)","GBP":{"price":"0.01","link":"https://www.paypal.com/ncp/payment/PLB-2QR3FADLLN2J"},"EUR":{"price":"0.01","link":"https://www.paypal.com/ncp/payment/PLB-5GZ3DAB6JVZY"},"USD":{"price":"0.01","link":"https://www.paypal.com/ncp/payment/PLB-Y7WAA8VUJRP8"}};NO_CODE.ownertest=1;
+  var test=document.querySelector('.item[data-id="lvl100"]').cloneNode(true),top1=document.querySelector("details.cat");
+  test.setAttribute("data-id","ownertest");test.style.marginBottom="16px";
+  if(test.querySelector("em"))test.querySelector("em").parentNode.removeChild(test.querySelector("em"));
+  test.querySelector("strong").textContent="Owner test";test.querySelector("small").textContent="Only for testing the shop. You don't get a boost.";
+  top1.parentNode.insertBefore(test,top1);
+}
 var rows=document.querySelectorAll(".item"),sheet=$("sheet"),pay=$("pay"),agree=$("agree"),basket={},busy=false,drawn=0,MAX=10;
 try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(LINKS[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
 function pence(id){return Math.round(Number(LINKS[id][cur].price)*100)}
