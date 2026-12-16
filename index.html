@@ -223,7 +223,7 @@ try{if(/[?&]notme\b/.test(location.search))localStorage.setItem("notme","1");if(
 function tally(path,title){
   if(skip||told[path])return;told[path]=1;
   try{
-    var from=/[?&]tiktok\b/.test(location.search)||/tiktok|musical_ly|bytedance/i.test(navigator.userAgent)?"TikTok":document.referrer;
+    var from=/[?&]tiktok\b/.test(location.search)||/tiktok|musical_ly|bytedance/i.test(navigator.userAgent)?"TikTok":/[?&](yt|youtube)\b/.test(location.search)||/^https?:\/\/([^\/]*\.)?(youtube\.com|youtu\.be)(\/|$)/i.test(document.referrer)?"YouTube":document.referrer;
     if(from.indexOf(location.origin)===0)from="";
     var url=COUNT+"/count?p="+encodeURIComponent(path)+"&t="+encodeURIComponent(title)+(path==="/"?"":"&e=true")+"&r="+encodeURIComponent(from)+"&s="+[screen.width,screen.height,window.devicePixelRatio||1].join(",")+"&rnd="+Math.random().toString(36).slice(2,8);
     if(!(navigator.sendBeacon&&navigator.sendBeacon(url)))new Image().src=url;
