@@ -141,9 +141,18 @@ body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;b
 <blockquote>“Great service and very quick 10/10”<footer>Discord vouch, October 2026</footer></blockquote>
 <blockquote>“Absolute legends. Quick, fast and friendly. Will be back!”<footer>Discord vouch, October 2026</footer></blockquote>
 <blockquote>“10/10, confident, fast and sooo cheap”<footer>Discord vouch, September 2026</footer></blockquote>
+<blockquote>“The best to use and u can trust them 100%”<footer>Discord vouch, October 2026</footer></blockquote>
+<blockquote>“vouch 10/10 fast and cheap, definitely the best around”<footer>Discord vouch, September 2026</footer></blockquote>
+<blockquote>“Worked perfeclty for me ^^ Nice to be in stream and watch the process ^^ 5/5”<footer>Discord vouch, September 2026</footer></blockquote>
+<blockquote>“Can confirm i received the levels i purchased.”<footer>Discord vouch, July 2026</footer></blockquote>
+<blockquote>“Fastest service I've ever seen Best personalities as well 💯💯💯 Thanks for everything”<footer>Discord vouch, June 2026</footer></blockquote>
+<blockquote>“1000/10 would definitely recommend to others”<footer>Discord vouch, June 2026</footer></blockquote>
+<blockquote>“1000/10 absolutely amazing costumer service quick and easy”<footer>Discord vouch, April 2026</footer></blockquote>
+<blockquote>“10/10 dude is fast and reliable”<footer>Discord vouch, March 2026</footer></blockquote>
+<blockquote>“10/10% would chose this again,was quick and easy, cheap price great service and reply straight away would totally recommend 💯”<footer>Discord vouch, February 2026</footer></blockquote>
 </div>
 <div id="rvnav" hidden><button id="rvprev" type="button" aria-label="Previous review">←</button><span id="rvpos" aria-live="polite"></span><button id="rvnext" type="button" aria-label="Next review">→</button></div>
-<div class="rvbox"><strong>Bought from us?</strong><p>Once you've claimed your order in our Discord, open the vouches channel and press <b>Review us on the website</b>. You pick the stars and write a few words. Only customers with a verified order can review, and your name isn't shown.</p><a class="btn alt" href="https://discord.com/channels/1466304820242808965/1470906228950438111/1555958322354585603">Leave a review</a><p class="small">Not in our Discord yet? <a href="https://discord.gg/Kak6sMFu4h">Join first</a>.</p></div>
+<div class="rvbox"><strong>Bought from us?</strong><p>Once you've claimed your order in our Discord, open the vouches channel and press <b>Review us on the website</b>. You pick the stars and write a few words. Only customers with a verified order can review, and your name is only shown if you choose.</p><a class="btn alt" href="https://discord.com/channels/1466304820242808965/1470906228950438111/1555958322354585603">Leave a review</a><p class="small">Not in our Discord yet? <a href="https://discord.gg/Kak6sMFu4h">Join first</a>.</p></div>
 
 <h2>Good to know</h2>
 <details><summary>I can't see Apple Pay</summary><p>Apple Pay can only show when you buy one item. For two or more, pay by card or PayPal. TikTok's built-in browser can also hide it. Open this page in Safari, with a card added in your Wallet app. You can also choose to pay by debit or credit card for the same price.</p></details>
@@ -299,12 +308,12 @@ var wait;track.onscroll=function(){clearTimeout(wait);wait=setTimeout(settle,120
 track.onkeydown=function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(e.key==="ArrowLeft"?-1:1)()}};
 window.addEventListener("resize",function(){track.scrollLeft=slide*track.clientWidth});place();
 function reviews(d){
-  var l=d&&d.reviews;if(!d||!(d.count>0)||!l||!l.length)return;var M=["January","February","March","April","May","June","July","August","September","October","November","December"],first=track.firstElementChild;
+  var l=d&&d.reviews;if(!l||!l.length)return;var M=["January","February","March","April","May","June","July","August","September","October","November","December"],first=track.firstElementChild;
   function stars(n){var s=document.createElement("span");s.className="stars";s.setAttribute("role","img");s.setAttribute("aria-label",n+" out of 5 stars");s.textContent="★★★★★".slice(0,n)+"☆☆☆☆☆".slice(n);return s}
   for(var k=0;k<l.length;k++){var r=l[k],q=document.createElement("blockquote"),t=document.createElement("div"),f=document.createElement("footer"),m=String(r.month).split("-");
-    t.textContent="“"+r.text+"”";f.textContent="Verified buyer, "+(M[m[1]-1]||"")+" "+m[0];q.appendChild(stars(r.rating));q.appendChild(t);q.appendChild(f);track.insertBefore(q,first)}
+    t.textContent="“"+r.text+"”";f.textContent=(r.name?r.name+", ":"")+(r.owner?"Shop owner, ":"Verified buyer, ")+(M[m[1]-1]||"")+" "+m[0];q.appendChild(stars(r.rating));q.appendChild(t);q.appendChild(f);track.insertBefore(q,first)}
+  slide=0;track.scrollLeft=0;place();if(!(d.count>0))return;
   var s=$("rvsum");s.appendChild(stars(Math.round(d.average)));s.appendChild(document.createTextNode(" "+Number(d.average).toFixed(1)+" out of 5, from "+d.count+(d.count===1?" verified buyer review":" verified buyer reviews")));s.hidden=false;
-  slide=0;track.scrollLeft=0;place();
 }
 try{var rq=new XMLHttpRequest();rq.open("GET","reviews.json?"+Math.floor(new Date().getTime()/300000));rq.onload=function(){if(rq.status===200)try{reviews(JSON.parse(rq.responseText))}catch(e){}};rq.send()}catch(e){}
 })();
