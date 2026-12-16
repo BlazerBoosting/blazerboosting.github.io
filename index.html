@@ -59,7 +59,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 .small{font-size:14px;color:var(--soft)}
 main+footer{margin-top:44px;padding-top:20px;padding-bottom:44px;border-top:1px solid var(--line)}main+footer p+p{margin-top:10px}
 dialog:not([open]){display:none}dialog{width:min(100%,480px);max-width:none;max-height:94dvh;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;background:var(--panel);color:var(--ink);padding:24px 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
-dialog::backdrop{background:#000b}
+dialog::backdrop{background:#000b}#sheet{position:fixed;top:0;right:0;bottom:0;left:0;height:-moz-fit-content;height:fit-content;z-index:1000}#veil{position:fixed;top:0;right:0;bottom:0;left:0;background:#000b;z-index:999}
 @media(min-width:600px){dialog{margin:auto;border:1px solid var(--line);border-radius:22px}}
 dialog h2{margin:0;font-size:32px}dialog .price{font-size:44px;margin:6px 0 14px;color:var(--hot)}
 #snote{background:#0006;border-radius:10px;padding:11px 13px;margin-bottom:14px;font-size:16px}#snote:empty{display:none}dialog ol{font-size:16px}dialog li{margin-bottom:8px}
@@ -295,7 +295,8 @@ if(mouse){
 <button class="close" id="afterclose" type="button">Close</button>
 </dialog>
 
-<dialog id="sheet" aria-labelledby="stitle">
+<div id="veil" hidden></div>
+<dialog id="sheet" aria-modal="true" aria-labelledby="stitle">
 <div id="shopping">
 <h2 id="stitle">Your basket</h2>
 <div id="lines" style="margin-top:14px"></div>
@@ -500,7 +501,7 @@ function paid(r){
 }
 function pick(c){return function(){if(busy)return;cur=c;try{localStorage.setItem("cur",c)}catch(e){}draw()}}
 for(i=0;i<CODES.length;i++)$(CODES[i].toLowerCase()).onclick=pick(CODES[i]);
-function show(){$("shopping").hidden=false;$("done").hidden=true;$("close").textContent=t("Keep shopping");agree.checked=false;fill();sheet.showModal();tally("2-opened-basket","Opened the basket")}
+function show(){$("shopping").hidden=false;$("done").hidden=true;$("close").textContent=t("Keep shopping");agree.checked=false;fill();openSheet();tally("2-opened-basket","Opened the basket")}
 function add(e){
   if(!sheet.showModal)return tally("3-went-to-pay","Went to pay"); // older phones go straight to PayPal for that one item
   e.preventDefault();var id=this.getAttribute("data-id");
@@ -566,7 +567,7 @@ $("payalt").onclick=function(e){if(busy||stale())return e.preventDefault();tally
 // The last transaction ID, kept on this device for 7 days
 function lastPay(){try{var x=JSON.parse(localStorage.getItem("lastpay")||"null");if(x&&/^[A-Z0-9]{8,40}$/.test(x.id)&&new Date().getTime()-x.at<6048e5)return x.id}catch(e){}return ""}
 function lastDraw(){$("lastpay").hidden=!lastPay()||!sheet.showModal}
-$("lastshow").onclick=function(){var id=lastPay();if(!id||busy)return lastDraw();$("dtitle").textContent=t("Your last payment");$("txn").textContent=id;$("copy").textContent=t("Copy transaction ID");$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");var who="";try{who=JSON.parse(localStorage.getItem("lastpay")).who}catch(e){}sheet.showModal();finishPay(id,true,me&&who===me.id)};
+$("lastshow").onclick=function(){var id=lastPay();if(!id||busy)return lastDraw();$("dtitle").textContent=t("Your last payment");$("txn").textContent=id;$("copy").textContent=t("Copy transaction ID");$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");var who="";try{who=JSON.parse(localStorage.getItem("lastpay")).who}catch(e){}openSheet();finishPay(id,true,me&&who===me.id)};
 $("lasthide").onclick=function(){try{localStorage.removeItem("lastpay")}catch(e){}lastDraw()};
 lastDraw();
 $("login").onclick=$("login2").onclick=function(){if(!busy)location.href=API+"/login"};$("logout").onclick=function(){if(!busy)logout()};
@@ -610,7 +611,14 @@ function member(tok,fresh){
   a.onclose=gone;
   if(a.showModal)a.showModal();else{a.setAttribute("open","");a.scrollIntoView()}
 })();
-sheet.addEventListener("cancel",function(e){if(busy)e.preventDefault()});sheet.onclose=function(){drawn++;$("pp").innerHTML=""};
+// See tiktok-shop/source/ontop.js: not showModal(), because that hides PayPal's window behind the basket.
+var behind=[].slice.call(document.body.children).filter(function(e){return e!==sheet&&e.id!=="veil"&&e.id!=="after"&&e.tagName!=="SCRIPT"});
+function cover(on){$("veil").hidden=!on;behind.forEach(function(e){if(on)e.setAttribute("inert","");else e.removeAttribute("inert")})}
+// True while PayPal's or the bank's own window is open in the page.
+function paying(){return [].some.call(document.body.children,function(e){return e!==sheet&&behind.indexOf(e)<0&&e.querySelector("iframe")&&e.offsetHeight>50})}
+function openSheet(){if(sheet.open)return;cover(true);sheet.show();sheet.scrollTop=0}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheet.open&&!busy&&!paying())sheet.close()});
+sheet.onclose=function(){cover(false);drawn++;$("pp").innerHTML=""};
 // Language picker. Remembers the choice, otherwise follows the phone's language.
 function tell(fn){onlang.push(fn);fn()}
 function words(list,get,set){for(var k=0;k<list.length;k++)(function(el){var en=get(el);onlang.push(function(){set(el,t(en))})})(list[k])}
