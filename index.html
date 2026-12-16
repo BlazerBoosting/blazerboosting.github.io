@@ -59,7 +59,7 @@ input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--flame)}
 .item.on{border-color:var(--flame)}.item.on .go{background:var(--ink);color:#120b1c}
 body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding:12px 18px max(12px,env(safe-area-inset-bottom))}#bar[hidden],[hidden]{display:none!important}#bar button{display:flex;justify-content:space-between;align-items:center;max-width:644px;width:100%;margin:auto;background:var(--flame);color:#fff;padding:14px 18px;font-size:18px}
 .line{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}.line div{flex:1}.line strong{display:block}.line small{color:var(--soft)}.line button{width:44px;min-height:44px;background:#0006;border:1px solid var(--line);font-size:20px}.line output{min-width:22px;text-align:center;font-weight:700}
-#extra{width:100%;background:none;border:2px dashed var(--line);margin-bottom:6px}.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}.total .price{margin:0}#pp{background:#fff;border-radius:12px;padding:14px;margin-top:4px}#pp:before{content:"Pay by card or PayPal. The buttons can take a few seconds to show.";display:block;color:#241a33;font-size:14px;margin-bottom:10px}#msg{color:var(--hot);margin:8px 0}#msg:empty{display:none}#txn{font:700 20px/1.3 ui-monospace,Consolas,monospace;background:#0006;border-radius:10px;padding:14px;margin:12px 0;word-break:break-all;-webkit-user-select:all;user-select:all}#done .btn{margin-top:10px}
+#extra{width:100%;background:none;border:2px dashed var(--line);margin-bottom:6px}#codebox{display:flex;gap:8px;border-top:1px solid var(--line);padding:12px 0 8px}#codebox input{flex:1;width:auto;height:48px;border-radius:12px;border:1px solid var(--line);background:#0006;color:var(--ink);font:600 16px Barlow,system-ui,sans-serif;padding:0 14px;text-transform:uppercase}#codebox button{background:var(--ink);color:#120b1c;padding:0 18px}#codemsg{font-size:15px;color:var(--hot);margin-bottom:10px}#codemsg:empty{display:none}.total s{font:600 18px Barlow,system-ui,sans-serif;color:var(--soft);margin-right:10px}.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}.total .price{margin:0}#pp{background:#fff;border-radius:12px;padding:14px;margin-top:4px}#pp:before{content:"Pay by card or PayPal. The buttons can take a few seconds to show.";display:block;color:#241a33;font-size:14px;margin-bottom:10px}#msg{color:var(--hot);margin:8px 0}#msg:empty{display:none}#txn{font:700 20px/1.3 ui-monospace,Consolas,monospace;background:#0006;border-radius:10px;padding:14px;margin:12px 0;word-break:break-all;-webkit-user-select:all;user-select:all}#done .btn{margin-top:10px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -157,7 +157,9 @@ body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;b
 <div id="lines" style="margin-top:14px"></div>
 <button id="extra" type="button"></button>
 <p id="snote"></p>
-<div class="total"><strong>Total</strong><p class="price" id="sprice"></p></div>
+<form id="codebox"><input id="code" type="text" aria-label="Discount code" placeholder="Discount code" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit" id="apply">Apply</button></form>
+<p id="codemsg" role="status"></p>
+<div class="total"><strong>Total</strong><span><s id="was"></s><span class="price" id="sprice"></span></span></div>
 <label for="agree"><input type="checkbox" id="agree"><span>I've checked my order and agree to the order terms under “Good to know”.</span></label>
 <a class="btn pay" id="pay" rel="noopener" aria-disabled="true"></a>
 <div id="pp" hidden></div>
@@ -190,12 +192,17 @@ try{cur=localStorage.getItem("cur")||cur}catch(e){}
 if(!SIGN[cur])cur="GBP";
 var now=new Date().getTime();
 for(i=0;i<SALES.length;i++)if(now>=Date.parse(SALES[i][0])&&now<Date.parse(SALES[i][1]))$("sale").hidden=false;
+// Discount codes: percent off and the moment each one stops (UK time). One per order. Never 80 Levels.
+var PROMOS={TIKTOK10:{off:10,end:"2027-02-01T00:00:00Z"}},NO_CODE={lvl80:1},code="";
+function live(c){return Object.prototype.hasOwnProperty.call(PROMOS,c)&&new Date().getTime()<Date.parse(PROMOS[c].end)}
+try{code=localStorage.getItem("code")||""}catch(e){}if(!live(code))code="";
 var rows=document.querySelectorAll(".item"),sheet=$("sheet"),pay=$("pay"),agree=$("agree"),basket={},busy=false,drawn=0,MAX=10;
 try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(LINKS[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
 function pence(id){return Math.round(Number(LINKS[id][cur].price)*100)}
+function net(id){var p=pence(id);return live(code)&&!NO_CODE[id]?Math.round(p*(100-PROMOS[code].off)/100):p}
 function cash(p){return (p/100).toFixed(2)}
 function ids(){var a=[];for(var k in LINKS)if(basket[k])a.push(k);return a}
-function sum(){var t=0,n=0,a=ids();for(var k=0;k<a.length;k++){t+=pence(a[k])*basket[a[k]];n+=basket[a[k]]}return {total:t,count:n,ids:a}}
+function sum(){var t=0,f=0,n=0,a=ids();for(var k=0;k<a.length;k++){t+=net(a[k])*basket[a[k]];f+=pence(a[k])*basket[a[k]];n+=basket[a[k]]}return {total:t,full:f,count:n,ids:a}}
 function draw(){
   for(var k=0;k<CODES.length;k++)$(CODES[k].toLowerCase()).setAttribute("aria-pressed",cur===CODES[k]?"true":"false");
   for(k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),q=basket[id]||0;rows[k].href=LINKS[id][cur].link;rows[k].querySelector(".price").textContent=SIGN[cur]+LINKS[id][cur].price;
@@ -208,17 +215,22 @@ function save(){try{localStorage.setItem("basket",JSON.stringify(basket))}catch(
 function fill(){
   var s=sum(),box=$("lines"),notes=[],pc=false,k;box.innerHTML="";
   for(k=0;k<s.ids.length;k++){var id=s.ids[k],x=LINKS[id],row=document.createElement("div"),info=document.createElement("div"),n=document.createElement("strong"),p=document.createElement("small"),q=document.createElement("output");
-    row.className="line";n.textContent=x.name;p.textContent=SIGN[cur]+x[cur].price+" each";q.textContent=basket[id];info.appendChild(n);info.appendChild(p);row.appendChild(info);
+    row.className="line";n.textContent=x.name;p.textContent=SIGN[cur]+cash(net(id))+" each"+(net(id)<pence(id)?" (was "+SIGN[cur]+x[cur].price+")":"");q.textContent=basket[id];info.appendChild(n);info.appendChild(p);row.appendChild(info);
     row.appendChild(button("−","Remove one "+x.name,change(id,-1)));row.appendChild(q);row.appendChild(button("+","Add one more "+x.name,change(id,1)));box.appendChild(row);
     if(x.pc)pc=true;if(x.eta)notes.push(x.name+": PlayStation and Xbox only. Takes about "+x.eta+" once the farm starts, using an automated process. There are no extra progression rewards after Prestige 20.")}
   if(pc)notes.push("Your basket has something for PC players only.");
   if(s.ids.length===1&&basket.friend)notes.push("Add a Friend is an extra. Buy it alongside a boost.");
   $("extra").hidden=!!basket.friend;$("extra").textContent="+ Add a Friend for "+SIGN[cur]+LINKS.friend[cur].price;
-  $("snote").textContent=notes.join(" ");$("sprice").textContent=SIGN[cur]+cash(s.total);$("msg").textContent="";ready();
+  $("snote").textContent=notes.join(" ");$("sprice").textContent=SIGN[cur]+cash(s.total);$("was").textContent=s.full>s.total?SIGN[cur]+cash(s.full):"";$("msg").textContent="";codeNote(s);ready();
 }
-// One item uses its fixed PayPal link. Two or more use PayPal's checkout on this page.
+function codeNote(s){var c=live(code)?code:"";$("apply").textContent=c?"Remove":"Apply";$("code").readOnly=!!c;$("code").value=c;
+  $("codemsg").textContent=!c?"":s.full>s.total?c+" applied: "+PROMOS[c].off+"% off, you save "+SIGN[cur]+cash(s.full-s.total)+"."+(basket.lvl80?" It doesn't apply to 80 Levels.":""):c+" doesn't apply to 80 Levels. Add another boost to use it."}
+function useCode(e){e.preventDefault();if(busy)return;
+  if(live(code))code="";else{var c=$("code").value.replace(/\s/g,"").toUpperCase();if(!c)return;if(!live(c)){$("codemsg").textContent=Object.prototype.hasOwnProperty.call(PROMOS,c)?"That code has ended.":"That code isn't valid.";return}code=c}
+  try{localStorage.setItem("code",code)}catch(x){}agree.checked=false;draw();fill()}
+// One item at full price uses its fixed PayPal link. Two or more use PayPal's checkout on this page.
 function ready(){
-  var s=sum(),one=s.count===1;drawn++;$("pp").hidden=true;$("pp").innerHTML="";pay.hidden=false;
+  var s=sum(),one=s.count===1&&s.total===s.full;drawn++;$("pp").hidden=true;$("pp").innerHTML="";pay.hidden=false;
   pay.textContent="Pay "+SIGN[cur]+cash(s.total)+(one?" on PayPal":"");pay.setAttribute("aria-disabled",agree.checked?"false":"true");
   if(one&&agree.checked)pay.href=LINKS[s.ids[0]][cur].link;else pay.removeAttribute("href");
   if(!one&&s.count&&agree.checked)checkout(s);
@@ -231,8 +243,8 @@ function sdk(cb){
   s.onload=function(){cb(window[ns])};s.onerror=function(){cb(null)};document.head.appendChild(s);
 }
 function checkout(s){
-  var mine=drawn,c=cur,items=[],codes=[],k;
-  for(k=0;k<s.ids.length;k++){var id=s.ids[k];items.push({name:LINKS[id].name.slice(0,127),sku:id,quantity:String(basket[id]),unit_amount:{currency_code:c,value:LINKS[id][c].price}});codes.push(id+"x"+basket[id])}
+  var mine=drawn,c=cur,items=[],codes=[],k,used=s.full>s.total?code:"";
+  for(k=0;k<s.ids.length;k++){var id=s.ids[k];items.push({name:LINKS[id].name.slice(0,127),sku:id,quantity:String(basket[id]),unit_amount:{currency_code:c,value:cash(net(id))}});codes.push(id+"x"+basket[id])}
   pay.textContent="Loading payment options…";pay.setAttribute("aria-disabled","true");
   sdk(function(pp){
     if(mine!==drawn)return;
@@ -241,10 +253,10 @@ function checkout(s){
     $("pp").hidden=false;
     pp.Buttons({style:{layout:"vertical",shape:"rect",height:48},
       onInit:function(){if(mine===drawn)pay.hidden=true},
-      createOrder:function(d,act){fail("");return act.order.create({purchase_units:[{description:("Blazer Boosting - "+items.map(function(i){return (i.quantity>1?i.quantity+"x ":"")+i.name}).join(" + ")).slice(0,127),custom_id:("shop:"+codes.join(",")).slice(0,127),amount:total,items:items}],application_context:{shipping_preference:"NO_SHIPPING",brand_name:"BlazerBoosting"}})},
+      createOrder:function(d,act){fail("");if(used&&!live(used)){code="";draw();fill();agree.checked=false;fail("That code has just ended, so the total has changed. Please check it and try again.");return Promise.reject(new Error("code ended"))}return act.order.create({purchase_units:[{description:("Blazer Boosting - "+(used?"Code "+used+": ":"")+items.map(function(i){return (i.quantity>1?i.quantity+"x ":"")+i.name}).join(" + ")).slice(0,127),custom_id:((used?"code:"+used+"|":"")+"shop:"+codes.join(",")).slice(0,127),amount:total,items:items}],application_context:{shipping_preference:"NO_SHIPPING",brand_name:"BlazerBoosting"}})},
       onApprove:function(d,act){busy=true;return act.order.capture().then(function(r){busy=false;paid(r)},function(e){busy=false;if(act.restart&&/INSTRUMENT_DECLINED/.test(String(e)))return act.restart();fail("We couldn't confirm that payment. Check your PayPal or bank before trying again, and ask us on Discord if you're unsure.")})},
       onCancel:function(){fail("Payment cancelled. Your basket is still here.")},
-      onError:function(){if(!busy)fail("PayPal had a problem. If you think you've paid, check your PayPal or bank before trying again.")}
+      onError:function(){if(!busy&&mine===drawn)fail("PayPal had a problem. If you think you've paid, check your PayPal or bank before trying again.")}
     }).render("#pp").then(null,function(){if(mine===drawn){pay.hidden=true;$("pp").hidden=true;fail(HELP)}});
   });
 }
@@ -266,7 +278,7 @@ function add(e){
 for(i=0;i<rows.length;i++)rows[i].onclick=add;
 $("view").onclick=show;$("extra").onclick=change("friend",1);
 $("copy").onclick=function(){var b=this,t=$("txn").textContent;function yes(){b.textContent="Copied"}function no(){b.textContent="Press and hold the ID to copy it"}if(navigator.clipboard)navigator.clipboard.writeText(t).then(yes,no);else no()};
-agree.onchange=ready;$("close").onclick=function(){if(!busy)sheet.close()};
+$("codebox").onsubmit=useCode;agree.onchange=ready;$("close").onclick=function(){if(!busy)sheet.close()};
 sheet.addEventListener("cancel",function(e){if(busy)e.preventDefault()});sheet.onclose=function(){drawn++;$("pp").innerHTML=""};
 draw();
 })();
