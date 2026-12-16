@@ -537,9 +537,9 @@ function reviews(d){
   slide=0;track.scrollLeft=0;place();if(!(d.count>0))return;
   var s=$("rvsum");s.appendChild(stars(Math.round(d.average)));var say=s.appendChild(document.createTextNode(""));tell(function(){say.nodeValue=" "+t("$1 out of 5, from $2 verified buyer review"+(d.count===1?"":"s"),Number(d.average).toFixed(1),d.count)});s.hidden=false;
 }
-function showVisits(value){var n=Number(String(value).replace(/\D/g,""));if(!(n>=SHOW_FROM))return false;$("visits").hidden=false;tell(function(){$("visits").textContent=t("Visits to our shop: $1",String(n).replace(/\B(?=(\d{3})+$)/g,L?(LANGS[L]==="fr"?"\u00a0":"."):","))});return true}
+var most=0;function showVisits(value){var n=Number(String(value).replace(/\D/g,""));if(!(n>=SHOW_FROM))return false;if(n<=most)return true;most=n;$("visits").hidden=false;tell(function(){$("visits").textContent=t("Visits to our shop: $1",String(n).replace(/\B(?=(\d{3})+$)/g,L?(LANGS[L]==="fr"?"\u00a0":"."):","))});return true}
 function visitsFrom(url,key,next){try{var q=new XMLHttpRequest(),go=function(){if(next){var f=next;next=null;f()}};q.open("GET",url);q.onload=function(){var ok=false;if(q.status===200)try{ok=showVisits(JSON.parse(q.responseText)[key])}catch(e){}if(!ok)go()};q.onerror=go;q.send()}catch(e){if(next)next()}}
-visitsFrom(COUNT+"/counter/"+encodeURIComponent("/")+".json","count",function(){visitsFrom("visits.json?"+Math.floor(Date.now()/6e5),"visits")});
+visitsFrom("visits.json?"+Math.floor(Date.now()/6e5),"visits");visitsFrom(COUNT+"/counter/"+encodeURIComponent("/")+".json","count");
 try{var rq=new XMLHttpRequest();rq.open("GET","reviews.json?"+Math.floor(new Date().getTime()/300000));rq.onload=function(){if(rq.status===200)try{reviews(JSON.parse(rq.responseText))}catch(e){}};rq.send()}catch(e){}
 })();
 </script>
