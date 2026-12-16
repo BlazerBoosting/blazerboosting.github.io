@@ -1,7 +1,12 @@
 {
- "count": 1,
+ "count": 2,
  "average": 5,
  "reviews": [
+  {
+   "rating": 5,
+   "text": "amazing work",
+   "month": "2026-12"
+  },
   {
    "rating": 5,
    "text": "TEST REVIEW - checking this works, please ignore",
