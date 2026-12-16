@@ -130,7 +130,7 @@ body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;b
 <ol>
 <li><b>Add what you want and pay through PayPal.</b> You don't need a PayPal account to use a card.</li>
 <li><b>Keep your receipt.</b> You'll need the transaction ID and the email you paid with.</li>
-<li><b>Join our Discord and press Open Shop Ticket.</b> Send staff your transaction ID in that private ticket.</li>
+<li><b>Join our Discord and press I paid on the website.</b> It's in the order-here channel. Enter your transaction ID and email, and your private ticket opens.</li>
 <li><b>Follow what staff tell you in the ticket.</b> For levels, you join a lobby with the code they send.</li>
 </ol>
 <p style="margin-top:20px"><a class="btn alt" href="https://discord.gg/Kak6sMFu4h">Not sure? Ask us on Discord first</a></p>
@@ -179,14 +179,14 @@ body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;b
 <a class="btn pay" id="pay" rel="noopener" aria-disabled="true"></a>
 <div id="pp" hidden></div>
 <p id="msg" role="alert"></p>
-<p class="small" style="margin-top:10px">After paying, join our Discord and press <b>Open Shop Ticket</b>. Send staff your transaction ID and the email you paid with.</p>
+<p class="small" style="margin-top:10px">After paying, join our Discord and press <b>I paid on the website</b> in order-here. Enter your transaction ID and the email you paid with.</p>
 </div>
 <div id="done" hidden>
 <h2 id="dtitle">Payment received</h2>
 <p style="margin-top:10px">Your PayPal transaction ID:</p>
 <p id="txn"></p>
 <button class="btn alt" id="copy" type="button">Copy transaction ID</button>
-<p style="margin-top:16px">Now join our Discord and press <b>Open Shop Ticket</b>. Send staff this ID and the email you paid with.</p>
+<p style="margin-top:16px">Now join our Discord and press <b>I paid on the website</b> in order-here. Enter this ID and the email you paid with.</p>
 <a class="btn pay" href="https://discord.gg/Kak6sMFu4h">Join our Discord</a>
 <p class="small" style="margin-top:12px">When your order is done, you can leave a review in our Discord and it will show on this page.</p>
 </div>
@@ -208,7 +208,7 @@ try{cur=localStorage.getItem("cur")||cur}catch(e){}
 if(!SIGN[cur])cur="GBP";
 var now=new Date().getTime();
 for(i=0;i<SALES.length;i++)if(now>=Date.parse(SALES[i][0])&&now<Date.parse(SALES[i][1]))$("sale").hidden=false;
-// Discount codes: percent off and the moment each one stops (UK time). One per order. Never 80 Levels.
+// Discount codes: percent off and the moment each one stops (UK time). Also change PROMOS in commands/site-payments.js. One per order. Never 80 Levels.
 var PROMOS={TIKTOK10:{off:10,end:"2027-02-01T00:00:00Z"}},NO_CODE={lvl80:1},code="";
 function live(c){return Object.prototype.hasOwnProperty.call(PROMOS,c)&&new Date().getTime()<Date.parse(PROMOS[c].end)}
 try{code=localStorage.getItem("code")||""}catch(e){}if(!live(code))code="";
