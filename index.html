@@ -60,7 +60,7 @@ input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--flame)}
 body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--panel);border-top:1px solid var(--line);padding:12px 18px max(12px,env(safe-area-inset-bottom))}#bar[hidden],[hidden]{display:none!important}#bar button{display:flex;justify-content:space-between;align-items:center;max-width:644px;width:100%;margin:auto;background:var(--flame);color:#fff;padding:14px 18px;font-size:18px}
 .line{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}.line div{flex:1}.line strong{display:block}.line small{color:var(--soft)}.line button{width:44px;min-height:44px;background:#0006;border:1px solid var(--line);font-size:20px}.line output{min-width:22px;text-align:center;font-weight:700}
 #extra{width:100%;background:none;border:2px dashed var(--line);margin-bottom:6px}#codebox{display:flex;gap:8px;border-top:1px solid var(--line);padding:12px 0 8px}#codebox input{flex:1;width:auto;height:48px;border-radius:12px;border:1px solid var(--line);background:#0006;color:var(--ink);font:600 16px Barlow,system-ui,sans-serif;padding:0 14px;text-transform:uppercase}#codebox button{background:var(--ink);color:#120b1c;padding:0 18px}#codemsg{font-size:15px;color:var(--hot);margin-bottom:10px}#codemsg:empty{display:none}.total s{font:600 18px Barlow,system-ui,sans-serif;color:var(--soft);margin-right:10px}.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px}.total .price{margin:0}#pp{background:#fff;border-radius:12px;padding:14px;margin-top:4px}#pp:before{content:"Pay by card or PayPal. The buttons can take a few seconds to show.";display:block;color:#241a33;font-size:14px;margin-bottom:10px}#msg{color:var(--hot);margin:8px 0}#msg:empty{display:none}#txn{font:700 20px/1.3 ui-monospace,Consolas,monospace;background:#0006;border-radius:10px;padding:14px;margin:12px 0;word-break:break-all;-webkit-user-select:all;user-select:all}#done .btn{margin-top:10px}
-#rvsum{font-size:22px;font-weight:700;margin-bottom:8px}.stars{color:var(--hot);letter-spacing:2px}.rvh{font-size:16px;color:var(--soft);margin:22px 0 8px}.rvbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}.rvbox p{margin:8px 0 14px}.rvbox p.small{margin:12px 0 0}.rvbox a:not(.btn){color:var(--hot)}blockquote{overflow-wrap:anywhere}
+#rvsum{font-size:22px;font-weight:700;margin-bottom:8px}.stars{color:var(--hot);letter-spacing:2px}#rvtrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border:1px solid var(--line);border-radius:14px;background:var(--panel);position:relative}#rvtrack::-webkit-scrollbar{display:none}#rvtrack blockquote{box-sizing:border-box;flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;border:0;padding:20px 18px;display:flex;flex-direction:column;justify-content:center}#rvtrack footer{margin:8px 0 0;max-width:none}#rvnav{display:flex;align-items:center;justify-content:space-between;margin:12px 0 18px}#rvnav button{width:56px;min-height:48px;border-radius:12px;background:var(--flame);color:#fff;font-size:24px;line-height:1}#rvpos{color:var(--soft);font-size:16px}.rvbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}.rvbox p{margin:8px 0 14px}.rvbox p.small{margin:12px 0 0}.rvbox a:not(.btn){color:var(--hot)}blockquote{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -136,10 +136,13 @@ body{padding-bottom:90px}#bar{position:fixed;left:0;right:0;bottom:0;z-index:5;b
 <p style="margin-top:20px"><a class="btn alt" href="https://discord.gg/Kak6sMFu4h">Not sure? Ask us on Discord first</a></p>
 
 <h2 id="reviews">What customers say</h2>
-<div id="rv" hidden><p id="rvsum"></p><div id="rvlist"></div><button class="btn alt" id="rvmore" type="button" hidden>Show more reviews</button><h3 class="rvh">From our Discord</h3></div>
+<p id="rvsum" hidden></p>
+<div id="rvtrack" tabindex="0" role="region" aria-label="Customer reviews">
 <blockquote>“Great service and very quick 10/10”<footer>Discord vouch, October 2026</footer></blockquote>
 <blockquote>“Absolute legends. Quick, fast and friendly. Will be back!”<footer>Discord vouch, October 2026</footer></blockquote>
 <blockquote>“10/10, confident, fast and sooo cheap”<footer>Discord vouch, September 2026</footer></blockquote>
+</div>
+<div id="rvnav" hidden><button id="rvprev" type="button" aria-label="Previous review">←</button><span id="rvpos" aria-live="polite"></span><button id="rvnext" type="button" aria-label="Next review">→</button></div>
 <div class="rvbox"><strong>Bought from us?</strong><p>Once you've claimed your order in our Discord, open the vouches channel and press <b>Review us on the website</b>. You pick the stars and write a few words. Only customers with a verified order can review, and your name isn't shown.</p><a class="btn alt" href="https://discord.com/channels/1466304820242808965/1470906228950438111/1555958322354585603">Leave a review</a><p class="small">Not in our Discord yet? <a href="https://discord.gg/Kak6sMFu4h">Join first</a>.</p></div>
 
 <h2>Good to know</h2>
@@ -285,14 +288,23 @@ $("copy").onclick=function(){var b=this,t=$("txn").textContent;function yes(){b.
 $("codebox").onsubmit=useCode;agree.onchange=ready;$("close").onclick=function(){if(!busy)sheet.close()};
 sheet.addEventListener("cancel",function(e){if(busy)e.preventDefault()});sheet.onclose=function(){drawn++;$("pp").innerHTML=""};
 draw();
-// Reviews from verified buyers. The bot writes reviews.json; text is only ever added as plain text.
+// Review slider. Website reviews (from reviews.json, written by the bot) go before the Discord vouches. Text is only ever added as plain text.
+var track=$("rvtrack"),slide=0;
+function at(){return track.clientWidth?Math.round(track.scrollLeft/track.clientWidth):0}
+function place(){var n=track.children.length;$("rvnav").hidden=n<2;$("rvpos").textContent=(slide+1)+" of "+n}
+function settle(){slide=Math.min(track.children.length-1,at());place()}
+function go(by){return function(){var n=track.children.length,x;slide=(slide+by+n)%n;x=slide*track.clientWidth;place();try{track.scrollTo({left:x,behavior:window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})}catch(e){track.scrollLeft=x}}}
+$("rvprev").onclick=go(-1);$("rvnext").onclick=go(1);
+var wait;track.onscroll=function(){clearTimeout(wait);wait=setTimeout(settle,120)};
+track.onkeydown=function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(e.key==="ArrowLeft"?-1:1)()}};
+window.addEventListener("resize",function(){track.scrollLeft=slide*track.clientWidth});place();
 function reviews(d){
-  var l=d&&d.reviews;if(!d||!(d.count>0)||!l||!l.length)return;var shown=0,M=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var l=d&&d.reviews;if(!d||!(d.count>0)||!l||!l.length)return;var M=["January","February","March","April","May","June","July","August","September","October","November","December"],first=track.firstElementChild;
   function stars(n){var s=document.createElement("span");s.className="stars";s.setAttribute("role","img");s.setAttribute("aria-label",n+" out of 5 stars");s.textContent="★★★★★".slice(0,n)+"☆☆☆☆☆".slice(n);return s}
-  function more(){for(var end=Math.min(l.length,shown+5);shown<end;shown++){var r=l[shown],q=document.createElement("blockquote"),t=document.createElement("div"),f=document.createElement("footer"),m=String(r.month).split("-");
-    t.textContent="“"+r.text+"”";f.textContent="Verified buyer, "+(M[m[1]-1]||"")+" "+m[0];q.appendChild(stars(r.rating));q.appendChild(t);q.appendChild(f);$("rvlist").appendChild(q)}$("rvmore").hidden=shown>=l.length}
-  var s=$("rvsum");s.appendChild(stars(Math.round(d.average)));s.appendChild(document.createTextNode(" "+Number(d.average).toFixed(1)+" out of 5, from "+d.count+(d.count===1?" verified buyer review":" verified buyer reviews")));
-  $("rvmore").onclick=more;more();$("rv").hidden=false;
+  for(var k=0;k<l.length;k++){var r=l[k],q=document.createElement("blockquote"),t=document.createElement("div"),f=document.createElement("footer"),m=String(r.month).split("-");
+    t.textContent="“"+r.text+"”";f.textContent="Verified buyer, "+(M[m[1]-1]||"")+" "+m[0];q.appendChild(stars(r.rating));q.appendChild(t);q.appendChild(f);track.insertBefore(q,first)}
+  var s=$("rvsum");s.appendChild(stars(Math.round(d.average)));s.appendChild(document.createTextNode(" "+Number(d.average).toFixed(1)+" out of 5, from "+d.count+(d.count===1?" verified buyer review":" verified buyer reviews")));s.hidden=false;
+  slide=0;track.scrollLeft=0;place();
 }
 try{var rq=new XMLHttpRequest();rq.open("GET","reviews.json?"+Math.floor(new Date().getTime()/300000));rq.onload=function(){if(rq.status===200)try{reviews(JSON.parse(rq.responseText))}catch(e){}};rq.send()}catch(e){}
 })();
