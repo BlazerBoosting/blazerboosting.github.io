@@ -32,11 +32,10 @@ header p{color:var(--soft);font-size:18px;max-width:30em;margin:12px auto 0}
 button,.btn{font:700 17px/1.2 Barlow,system-ui,sans-serif;color:var(--ink);border:0;border-radius:12px;cursor:pointer;min-height:48px;text-decoration:none}
 .cur button{background:none;min-height:44px;width:44px;border-radius:9px;color:var(--soft)}
 .cur [aria-pressed=true]{background:var(--ink);color:#120b1c}
-#items{display:grid;gap:10px}
-.item{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px}
+.item{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;width:100%;margin-bottom:10px;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:14px}
 .item:hover{border-color:var(--flame)}
 .item strong{display:block;font-size:19px}.item small{display:block;font-weight:400;font-size:15px;color:var(--soft);margin-top:3px}
-.price{font-size:30px}.go{background:var(--flame);color:#fff;border-radius:10px;padding:11px 15px}
+.name{-webkit-flex:1;flex:1}.item .price{font-size:30px;margin:0 14px}.go{font-weight:700;background:var(--flame);color:#fff;border-radius:10px;padding:11px 15px}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 ol{margin:0;padding-left:1.3em}li{margin:0 0 12px;padding-left:4px}li::marker{font-weight:700;color:var(--hot)}
 blockquote{margin:0;padding:16px 0;border-top:1px solid var(--line);font-size:18px}
@@ -46,7 +45,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:700;
 .pay{background:var(--flame);color:#fff}.alt{background:none;border:2px solid var(--line)}
 .small{font-size:14px;color:var(--soft)}
 main+footer{margin-top:44px;padding-top:20px;padding-bottom:44px;border-top:1px solid var(--line)}main+footer p+p{margin-top:10px}
-dialog{width:min(100%,480px);max-width:none;max-height:94dvh;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;background:var(--panel);color:var(--ink);padding:24px 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
+dialog:not([open]){display:none}dialog{width:min(100%,480px);max-width:none;max-height:94dvh;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;background:var(--panel);color:var(--ink);padding:24px 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
 dialog::backdrop{background:#000b}
 @media(min-width:600px){dialog{margin:auto;border:1px solid var(--line);border-radius:22px}}
 dialog h2{margin:0;font-size:32px}dialog .price{font-size:44px;margin:6px 0 14px;color:var(--hot)}
@@ -55,7 +54,7 @@ label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;font-size:16px
 input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--flame)}
 .pay[aria-disabled=true]{opacity:.45;pointer-events:none}
 .close{background:none;width:100%;margin-top:6px;color:var(--soft)}
-@media(max-width:400px){.item{gap:10px;padding:14px 12px}.price{font-size:26px}.go{padding:11px 12px}}
+@media(max-width:400px){.item{padding:14px 12px}.item .price{font-size:26px;margin:0 10px}.go{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -70,8 +69,15 @@ input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--flame)}
 <div id="sale" hidden><b>Double XP deal is on: 20% off in Discord.</b> Prices on this page are full price. <a href="https://discord.gg/Kak6sMFu4h">Join Discord and open a ticket</a> to get the sale price.</div>
 
 <div class="top"><h2 id="shop">Pick your boost</h2><div class="cur" role="group" aria-label="Currency"><button id="gbp" type="button" aria-label="Pounds">£</button><button id="eur" type="button" aria-label="Euros">€</button><button id="usd" type="button" aria-label="US dollars">$</button></div></div>
-<div id="items"></div>
-<noscript>This shop needs JavaScript. You can order in our Discord instead: https://discord.gg/Kak6sMFu4h</noscript>
+<div id="items">
+<a class="item" href="https://www.paypal.com/ncp/payment/PLB-R26RX2EP9U4S" data-id="lvl100"><span class="name"><strong>150 Levels</strong><small>A cheap first order</small></span><span class="price">£2.28</span><span class="go">Buy</span></a>
+<a class="item" href="https://www.paypal.com/ncp/payment/PLB-7GX85A3AXRB3" data-id="lvl400"><span class="name"><strong>500 Levels</strong><small>Plenty to skip the early grind</small></span><span class="price">£6.08</span><span class="go">Buy</span></a>
+<a class="item" href="https://www.paypal.com/ncp/payment/PLB-DESHDVSHYCF7" data-id="ghosthunter"><span class="name"><strong>Ghost Hunter</strong><small>500 Levels + 1 Event Board</small></span><span class="price">£8.00</span><span class="go">Buy</span></a>
+<a class="item" href="https://www.paypal.com/ncp/payment/PLB-76JGW83FMGW4" data-id="lvl800"><span class="name"><strong>1,000 Levels</strong><small>For a big jump</small></span><span class="price">£11.40</span><span class="go">Buy</span></a>
+<a class="item" href="https://www.paypal.com/ncp/payment/PLB-STYJ6BKXE5R7" data-id="prestige20"><span class="name"><strong>20 Prestiges</strong><small>Go up 20 Prestige ranks</small></span><span class="price">£26.60</span><span class="go">Buy</span></a>
+<a class="item" href="https://www.paypal.com/ncp/payment/PLB-635CFTHCRCE6" data-id="friend"><span class="name"><strong>Add a Friend</strong><small>Extra for any boost above</small></span><span class="price">£1.14</span><span class="go">Buy</span></a>
+</div>
+<p class="small" style="margin-top:14px">By paying you agree to the <a href="#terms">order terms</a>.</p>
 
 <h2>How it works</h2>
 <ol>
@@ -107,37 +113,41 @@ input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--flame)}
 </dialog>
 
 <script>
-{
-const LINKS={"lvl100":{"name":"150 Levels","GBP":{"price":"2.28","link":"https://www.paypal.com/ncp/payment/PLB-R26RX2EP9U4S"},"USD":{"price":"3.00","link":"https://www.paypal.com/ncp/payment/PLB-WN3U4P5BA7WQ"},"EUR":{"price":"2.62","link":"https://www.paypal.com/ncp/payment/PLB-E9JC4E8HRNYB"}},"lvl400":{"name":"500 Levels","GBP":{"price":"6.08","link":"https://www.paypal.com/ncp/payment/PLB-7GX85A3AXRB3"},"USD":{"price":"8.00","link":"https://www.paypal.com/ncp/payment/PLB-4RBWFEW4NNV7"},"EUR":{"price":"6.99","link":"https://www.paypal.com/ncp/payment/PLB-JT2U9KPQFNP2"}},"lvl800":{"name":"1,000 Levels","GBP":{"price":"11.40","link":"https://www.paypal.com/ncp/payment/PLB-76JGW83FMGW4"},"USD":{"price":"15.00","link":"https://www.paypal.com/ncp/payment/PLB-AWH7GP9FFL6Z"},"EUR":{"price":"13.11","link":"https://www.paypal.com/ncp/payment/PLB-RZ5GEQRW7H3Y"}},"prestige20":{"name":"20 Prestiges","GBP":{"price":"26.60","link":"https://www.paypal.com/ncp/payment/PLB-STYJ6BKXE5R7"},"USD":{"price":"35.00","link":"https://www.paypal.com/ncp/payment/PLB-B9PQS4NBXBP4"},"EUR":{"price":"30.59","link":"https://www.paypal.com/ncp/payment/PLB-CW4EE9N2FPPE"}},"ghosthunter":{"name":"Ghost Hunter: 500 Levels + 1 Event Board","GBP":{"price":"8.00","link":"https://www.paypal.com/ncp/payment/PLB-DESHDVSHYCF7"},"USD":{"price":"10.50","link":"https://www.paypal.com/ncp/payment/PLB-TCUU5A79E2FM"},"EUR":{"price":"9.20","link":"https://www.paypal.com/ncp/payment/PLB-S9TRHCV283A9"}},"friend":{"name":"Add a Friend","GBP":{"price":"1.14","link":"https://www.paypal.com/ncp/payment/PLB-635CFTHCRCE6"},"USD":{"price":"1.50","link":"https://www.paypal.com/ncp/payment/PLB-QQ7MFHLXJ3WM"},"EUR":{"price":"1.31","link":"https://www.paypal.com/ncp/payment/PLB-8EKL2E9AFJ8N"}}};
-const ITEMS=[["lvl100","150 Levels","A cheap first order"],["lvl400","500 Levels","Plenty to skip the early grind"],["ghosthunter","Ghost Hunter","500 Levels + 1 Event Board"],["lvl800","1,000 Levels","For a big jump"],["prestige20","20 Prestiges","Go up 20 Prestige ranks"],["friend","Add a Friend","Extra for any boost above"]];
+(function(){
+// Old-style JavaScript on purpose, so older phones and in-app browsers can run it.
+var LINKS={"lvl100":{"name":"150 Levels","GBP":{"price":"2.28","link":"https://www.paypal.com/ncp/payment/PLB-R26RX2EP9U4S"},"USD":{"price":"3.00","link":"https://www.paypal.com/ncp/payment/PLB-WN3U4P5BA7WQ"},"EUR":{"price":"2.62","link":"https://www.paypal.com/ncp/payment/PLB-E9JC4E8HRNYB"}},"lvl400":{"name":"500 Levels","GBP":{"price":"6.08","link":"https://www.paypal.com/ncp/payment/PLB-7GX85A3AXRB3"},"USD":{"price":"8.00","link":"https://www.paypal.com/ncp/payment/PLB-4RBWFEW4NNV7"},"EUR":{"price":"6.99","link":"https://www.paypal.com/ncp/payment/PLB-JT2U9KPQFNP2"}},"lvl800":{"name":"1,000 Levels","GBP":{"price":"11.40","link":"https://www.paypal.com/ncp/payment/PLB-76JGW83FMGW4"},"USD":{"price":"15.00","link":"https://www.paypal.com/ncp/payment/PLB-AWH7GP9FFL6Z"},"EUR":{"price":"13.11","link":"https://www.paypal.com/ncp/payment/PLB-RZ5GEQRW7H3Y"}},"prestige20":{"name":"20 Prestiges","GBP":{"price":"26.60","link":"https://www.paypal.com/ncp/payment/PLB-STYJ6BKXE5R7"},"USD":{"price":"35.00","link":"https://www.paypal.com/ncp/payment/PLB-B9PQS4NBXBP4"},"EUR":{"price":"30.59","link":"https://www.paypal.com/ncp/payment/PLB-CW4EE9N2FPPE"}},"ghosthunter":{"name":"Ghost Hunter: 500 Levels + 1 Event Board","GBP":{"price":"8.00","link":"https://www.paypal.com/ncp/payment/PLB-DESHDVSHYCF7"},"USD":{"price":"10.50","link":"https://www.paypal.com/ncp/payment/PLB-TCUU5A79E2FM"},"EUR":{"price":"9.20","link":"https://www.paypal.com/ncp/payment/PLB-S9TRHCV283A9"}},"friend":{"name":"Add a Friend","GBP":{"price":"1.14","link":"https://www.paypal.com/ncp/payment/PLB-635CFTHCRCE6"},"USD":{"price":"1.50","link":"https://www.paypal.com/ncp/payment/PLB-QQ7MFHLXJ3WM"},"EUR":{"price":"1.31","link":"https://www.paypal.com/ncp/payment/PLB-8EKL2E9AFJ8N"}}};
+var SIGN={GBP:"£",EUR:"€",USD:"$"},CODES=["GBP","EUR","USD"],cur="GBP",i;
 // Double XP dates, UK time. Same dates as the Discord shop.
-const SALES=[["2026-12-18T00:00:00Z","2026-12-22T00:00:00Z"],["2026-12-25T00:00:00Z","2026-12-29T00:00:00Z"],["2027-01-01T00:00:00Z","2027-01-05T00:00:00Z"]];
-const $=id=>document.getElementById(id);
-let cur="GBP";
-const SIGN={GBP:"£",EUR:"€",USD:"$"};
-const EURO=/^Europe\/(Amsterdam|Athens|Berlin|Bratislava|Brussels|Busingen|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Monaco|Paris|Riga|Rome|San_Marino|Sofia|Tallinn|Vatican|Vienna|Vilnius|Zagreb)$/;
-const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
-cur=EURO.test(tz)?"EUR":/^America\//.test(tz)?"USD":"GBP";
-try{cur=localStorage.getItem("cur")||cur}catch{}
+var SALES=[["2026-12-18T00:00:00Z","2026-12-22T00:00:00Z"],["2026-12-25T00:00:00Z","2026-12-29T00:00:00Z"],["2027-01-01T00:00:00Z","2027-01-05T00:00:00Z"]];
+function $(id){return document.getElementById(id)}
+try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"";
+  if(/^Europe\/(Amsterdam|Athens|Berlin|Bratislava|Brussels|Busingen|Dublin|Helsinki|Lisbon|Ljubljana|Luxembourg|Madrid|Malta|Monaco|Paris|Riga|Rome|San_Marino|Sofia|Tallinn|Vatican|Vienna|Vilnius|Zagreb)$/.test(tz))cur="EUR";
+  else if(/^America\//.test(tz))cur="USD"}catch(e){}
+try{cur=localStorage.getItem("cur")||cur}catch(e){}
 if(!SIGN[cur])cur="GBP";
-const price=id=>SIGN[cur]+LINKS[id][cur].price;
-const now=Date.now();
-$("sale").hidden=!SALES.some(([a,b])=>now>=Date.parse(a)&&now<Date.parse(b));
+var now=new Date().getTime();
+for(i=0;i<SALES.length;i++)if(now>=Date.parse(SALES[i][0])&&now<Date.parse(SALES[i][1]))$("sale").hidden=false;
+var rows=document.querySelectorAll(".item"),sheet=$("sheet"),pay=$("pay"),agree=$("agree"),href="";
+function price(id){return SIGN[cur]+LINKS[id][cur].price}
 function draw(){
-  for(const c in SIGN)$(c.toLowerCase()).setAttribute("aria-pressed",cur===c);
-  $("items").innerHTML=ITEMS.map(([id,n,d])=>`<button class="item" type="button" data-id="${id}"><span><strong>${n}</strong><small>${d}</small></span><span class="price">${price(id)}</span><span class="go">Buy</span></button>`).join("");
+  for(var k=0;k<CODES.length;k++)$(CODES[k].toLowerCase()).setAttribute("aria-pressed",cur===CODES[k]?"true":"false");
+  for(k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id");rows[k].href=LINKS[id][cur].link;rows[k].querySelector(".price").textContent=price(id)}
 }
-function ready(){const ok=$("agree").checked,a=$("pay");a.setAttribute("aria-disabled",!ok);if(ok)a.href=a.dataset.href;else a.removeAttribute("href")}
-function setCur(c){cur=c;try{localStorage.setItem("cur",c)}catch{}draw()}
-for(const c in SIGN)$(c.toLowerCase()).onclick=()=>setCur(c);
-$("items").onclick=e=>{const b=e.target.closest(".item");if(!b)return;const id=b.dataset.id;
+function ready(){pay.setAttribute("aria-disabled",agree.checked?"false":"true");if(agree.checked)pay.href=href;else pay.removeAttribute("href")}
+function pick(c){return function(){cur=c;try{localStorage.setItem("cur",c)}catch(e){}draw()}}
+for(i=0;i<CODES.length;i++)$(CODES[i].toLowerCase()).onclick=pick(CODES[i]);
+function open(e){
+  if(!sheet.showModal)return; // older phones go straight to PayPal
+  var id=this.getAttribute("data-id");
   $("sname").textContent=LINKS[id].name;$("sprice").textContent=price(id);
-  $("pay").dataset.href=LINKS[id][cur].link;$("pay").textContent="Pay "+price(id)+" on PayPal";
-  $("agree").checked=false;ready();$("sheet").showModal()};
-$("agree").onchange=ready;$("close").onclick=()=>$("sheet").close();
-$("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").close()};
-draw();
+  href=LINKS[id][cur].link;pay.textContent="Pay "+price(id)+" on PayPal";
+  agree.checked=false;ready();sheet.showModal();e.preventDefault();
 }
+for(i=0;i<rows.length;i++)rows[i].onclick=open;
+agree.onchange=ready;$("close").onclick=function(){sheet.close()};
+sheet.onclick=function(e){if(e.target===sheet)sheet.close()};
+draw();
+})();
 </script>
 </body>
 </html>
