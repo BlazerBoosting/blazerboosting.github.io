@@ -374,7 +374,7 @@ try{if(/[?&]notme\b/.test(location.search))localStorage.setItem("notme","1");if(
 function tally(path,title){
   if(skip||told[path])return;told[path]=1;
   try{
-    var from=/[?&]tiktok\b/.test(location.search)||/tiktok|musical_ly|bytedance/i.test(navigator.userAgent)?"TikTok":/[?&](yt|youtube)\b/.test(location.search)||/^https?:\/\/([^\/]*\.)?(youtube\.com|youtu\.be)(\/|$)/i.test(document.referrer)?"YouTube":document.referrer;
+    var from=/[?&]tiktok\b/.test(location.search)||/tiktok|musical_ly|bytedance/i.test(navigator.userAgent)?"TikTok":/[?&](yt|youtube)\b/.test(location.search)||/^https?:\/\/([^\/]*\.)?(youtube\.com|youtu\.be)(\/|$)/i.test(document.referrer)?"YouTube":/[?&](ig|instagram)\b/.test(location.search)||/instagram/i.test(navigator.userAgent)||/^https?:\/\/([^\/]*\.)?instagram\.com(\/|$)/i.test(document.referrer)?"Instagram":document.referrer;
     if(from.indexOf(location.origin)===0)from="";
     var url=COUNT+"/count?p="+encodeURIComponent(path)+"&t="+encodeURIComponent(title)+(path==="/"?"":"&e=true")+"&r="+encodeURIComponent(from)+"&s="+[screen.width,screen.height,window.devicePixelRatio||1].join(",")+"&rnd="+Math.random().toString(36).slice(2,8);
     if(!(navigator.sendBeacon&&navigator.sendBeacon(url)))new Image().src=url;
@@ -392,11 +392,11 @@ var SALE_OFF=20;
 // Phones too old for the basket pay by fixed full-price links, so they never see sale prices.
 function saleEnd(){if(!$("sheet").showModal)return 0;var t=new Date().getTime();for(var k=0;k<SALES.length;k++)if(t>=Date.parse(SALES[k][0])&&t<Date.parse(SALES[k][1]))return Date.parse(SALES[k][1]);return 0}
 // Discount codes: percent off and the moment each one stops (UK time). Also change PROMOS in commands/site-payments.js. One per order. Never 80 Levels.
-var PROMOS={TIKTOK10:{off:10,end:"2027-02-01T00:00:00Z"},YOUTUBE10:{off:10,end:"2027-02-01T00:00:00Z"}},NO_CODE={lvl80:1},code="";
+var PROMOS={TIKTOK10:{off:10,end:"2027-02-01T00:00:00Z"},YOUTUBE10:{off:10,end:"2027-02-01T00:00:00Z"},INSTAGRAM10:{off:10,end:"2027-02-01T00:00:00Z"}},NO_CODE={lvl80:1},code="";
 function live(c){return Object.prototype.hasOwnProperty.call(PROMOS,c)&&new Date().getTime()<Date.parse(PROMOS[c].end)}
 try{code=localStorage.getItem("code")||""}catch(e){}if(!live(code))code="";
-// ?tiktok and ?yt links add their code by themselves, unless another code is already on. The buyer can still remove it.
-if(!code&&$("sheet").showModal){var gift=/[?&]tiktok\b/.test(location.search)?"TIKTOK10":/[?&](yt|youtube)\b/.test(location.search)?"YOUTUBE10":"";if(live(gift)){code=gift;try{localStorage.setItem("code",code)}catch(e){}}}
+// ?tiktok, ?yt and ?instagram links add their code by themselves, unless another code is already on. The buyer can still remove it.
+if(!code&&$("sheet").showModal){var gift=/[?&]tiktok\b/.test(location.search)?"TIKTOK10":/[?&](yt|youtube)\b/.test(location.search)?"YOUTUBE10":/[?&](ig|instagram)\b/.test(location.search)?"INSTAGRAM10":"";if(live(gift)){code=gift;try{localStorage.setItem("code",code)}catch(e){}}}
 // Owner's test item, only with ?ownertest.
 if(/[?&]ownertest\b/.test(location.search)){
   LINKS.ownertest={"name":"Owner test (nothing to do)","GBP":{"price":"0.01","link":"https://www.paypal.com/ncp/payment/PLB-2QR3FADLLN2J"},"EUR":{"price":"0.01","link":"https://www.paypal.com/ncp/payment/PLB-5GZ3DAB6JVZY"},"USD":{"price":"0.01","link":"https://www.paypal.com/ncp/payment/PLB-Y7WAA8VUJRP8"}};NO_CODE.ownertest=1;
