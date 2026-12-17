@@ -439,15 +439,22 @@ function codeWins(){return live(code)&&(!saleEnd()||PROMOS[code].off>SALE_OFF)}
 function cash(p){return (p/100).toFixed(2)}
 function ids(){var a=[];for(var k in LINKS)if(basket[k])a.push(k);return a}
 function sum(){var t=0,f=0,n=0,a=ids();for(var k=0;k<a.length;k++){t+=net(a[k])*basket[a[k]];f+=pence(a[k])*basket[a[k]];n+=basket[a[k]]}return {total:t,full:f,count:n,ids:a}}
-var waiting=null,QOLD=18e5;
+var waiting=null,QOLD=18e5,LIVEOLD=18e4,qopen=new Date().getTime(),qtimer=0;
 function put1(id,s){if($(id).textContent!==s)$(id).textContent=s}
 function queueLine(){
-  var ok=waiting&&Math.abs(new Date().getTime()-waiting.at)<QOLD,n=ok?waiting.n:0,on=ok?waiting.staff:null;$("queue").hidden=!ok;if(!ok)return;
+  var ok=waiting&&Math.abs(new Date().getTime()-waiting.at)<(waiting.live?LIVEOLD:QOLD),n=ok?waiting.n:0,on=ok?waiting.staff:null;$("queue").hidden=!ok;if(!ok)return;
   put1("qbig",n?String(n):t("No queue"));put1("qsay",n?t(n===1?"order waiting for staff":"orders waiting for staff"):t("right now"));
   $("duty").hidden=!on;if(on){put1("dbig",String(on.length));put1("dsay",t("staff on duty"));put1("dnames",on.join(", "))}
   $("queue").className=(n?"busy":"")+(on&&!on.length?" away":"");
   put1("qfoot",on&&on.length?"":t("You can still order now. Staff start when they're next online."));
   $("qskip").hidden=!n||!!basket.skipqueue||!sheet.showModal;put1("qskip",t("Go ahead of normal orders: Skip the Queue for $1",SIGN[cur]+cash(net("skipqueue"))));
+}
+function queueSoon(ms){clearTimeout(qtimer);qtimer=setTimeout(queueLive,ms)}
+function queueLive(){
+  if(document.hidden)return; // starts again when they come back to the page
+  clearTimeout(qtimer);queueLine();if(typeof API==="undefined"||!API){queueLoad();return queueSoon(3e5)}
+  var q=new XMLHttpRequest(),over=false;function bad(){if(over)return;over=true;queueLoad();queueSoon(6e4)}
+  try{q.open("GET",API+"/live");q.timeout=8e3;q.onload=function(){try{var d=JSON.parse(q.responseText);if(q.status!==200||!(d.queue>=0)||!(d.age>=0))return bad();over=true;var now=new Date().getTime();waiting={n:Math.floor(d.queue),at:now-d.age,staff:Array.isArray(d.staff)?d.staff.map(String):null,live:true};queueLine();queueSoon(now-qopen<6e5?1e4:3e4)}catch(e){bad()}};q.onerror=q.ontimeout=bad;q.send()}catch(e){bad()}
 }
 function queueLoad(){try{var q=new XMLHttpRequest();q.open("GET","visits.json?q"+Math.floor(new Date().getTime()/6e4));q.onload=function(){try{var d=JSON.parse(q.responseText);if(q.status===200&&d.queue>=0&&d.at)waiting={n:Math.floor(d.queue),at:Number(d.at),staff:Array.isArray(d.staff)?d.staff.map(String):null}}catch(e){}queueLine()};q.onerror=queueLine;q.send()}catch(e){}}
 function draw(){
@@ -636,7 +643,7 @@ $("helper").onsubmit=function(e){e.preventDefault();advise();if(!plan||busy)retu
 // Swaps the basket's boosts of the same kind for the picked ones. PC Max already has levels, Prestige and money.
 function put(){var k,drop={};if(mode==="cash")drop.pcmax=1;if(mode==="cash"||plan.mix.pcmax)for(k in CASH)delete basket[k];if(mode==="pre"||plan.mix.pcmax)drop={prestige5:1,prestige10:1,prestige20:1,pcmax:1,console_p25:1,console_p50:1,console_p75:1,console_p100:1};if(mode==="lvl"||plan.mix.pcmax)for(k in PACKS)drop[k]=1;for(k in drop)delete basket[k];for(k in plan.mix)if(plan.mix[k])basket[k]=plan.mix[k];save();tally("1-added-a-boost","Added a boost");show()}
 if(/[?&]skip\b/.test(location.search))window.addEventListener("load",function(){setTimeout(function(){var r=document.querySelector('#items .item[data-id="skipqueue"]');if(!r)return;for(var p=r.parentNode;p;p=p.parentNode)if(p.tagName==="DETAILS")p.open=true;r.classList.add("here");r.scrollIntoView({block:"center"})},400)});
-$("qskip").onclick=function(){if(busy||basket.skipqueue)return;basket.skipqueue=1;save();tally("1-added-a-boost","Added a boost")};queueLoad();setInterval(function(){if(!document.hidden)queueLoad()},3e5);
+$("qskip").onclick=function(){if(busy||basket.skipqueue)return;basket.skipqueue=1;save();tally("1-added-a-boost","Added a boost")};setTimeout(queueLive,0);document.addEventListener("visibilitychange",function(){if(!document.hidden)queueLive()});
 $("view").onclick=show;$("extra").onclick=change("friend",1);
 $("copy").onclick=function(){var b=this,txt=$("txn").textContent;function yes(){b.textContent=t("Copied")}function no(){b.textContent=t("Press and hold the ID to copy it")}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(yes,no);else no()};
 $("codebox").onsubmit=useCode;agree.onchange=function(){if(!stale())ready()};pay.onclick=function(e){if(stale())return e.preventDefault();if(pay.href)tally("3-went-to-pay","Went to pay")};$("close").onclick=function(){if(!busy)sheet.close()};
