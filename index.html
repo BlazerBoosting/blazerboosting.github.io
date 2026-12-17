@@ -658,7 +658,7 @@ function ratings(d){
   tell(function(){$("rtavg").textContent=num()+" / 5";$("rtfrom").textContent=t("from $1 customer ratings of our team in Discord",d.count);$("rthead").textContent=t("Latest ratings")});
   for(var k=0;k<d.latest.length;k++)(function(r){var li=make("li",$("rtlatest")),m=String(r.date).split("-");starry(li,r.rating);var s=make("span",li);tell(function(){s.textContent=day(Number(m[2]),Number(m[1]))+(LANGS[L]==="es"?" de ":" ")+m[0]})})(d.latest[k]);
   var top=document.querySelectorAll(".proof>div")[1];tell(function(){top.innerHTML=t("<b>$1 / 5</b>from $2 ratings",num(),Number(d.count))});
-  var l=d.comments||[],top1=track.firstElementChild;for(k=0;k<l.length;k++)(function(r){var q=make("blockquote",track);if(r.fresh)track.insertBefore(q,top1);var m=String(r.month).split("-");starry(q,r.rating);make("div",q).textContent="“"+r.text+"”";var f=make("footer",q);tell(function(){f.textContent=t("Discord ticket rating")+", "+when(m[0],Number(m[1]))})})(l[k]);
+  var l=d.comments||[],top1=track.firstElementChild;for(k=0;k<l.length;k++)(function(r){var q=make("blockquote",track);if(r.fresh)track.insertBefore(q,top1);var m=String(r.month).split("-");starry(q,r.rating);make("div",q).textContent="“"+r.text+"”";var f=make("footer",q);tell(function(){f.textContent=(r.name?r.name+", ":"")+t("Discord ticket rating")+", "+when(m[0],Number(m[1]))})})(l[k]);
   $("rt").hidden=false;slide=0;track.scrollLeft=0;place();
 }
 function reviews(d){
