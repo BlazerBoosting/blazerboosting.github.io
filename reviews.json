@@ -1,14 +1,7 @@
 {
  "count": 0,
  "average": null,
- "reviews": [
-  {
-   "rating": 5,
-   "text": "amazing work",
-   "month": "2026-12",
-   "owner": true
-  }
- ],
+ "reviews": [],
  "ratings": {
   "count": 341,
   "average": 4.99,
