@@ -8,5 +8,115 @@
    "month": "2026-12",
    "owner": true
   }
- ]
+ ],
+ "ratings": {
+  "count": 341,
+  "average": 4.99,
+  "stars": [
+   339,
+   1,
+   0,
+   0,
+   1
+  ],
+  "latest": [
+   {
+    "rating": 5,
+    "date": "2026-12-17"
+   },
+   {
+    "rating": 5,
+    "date": "2026-12-16"
+   },
+   {
+    "rating": 5,
+    "date": "2026-12-16"
+   },
+   {
+    "rating": 5,
+    "date": "2026-12-15"
+   },
+   {
+    "rating": 5,
+    "date": "2026-12-14"
+   }
+  ],
+  "comments": [
+   {
+    "rating": 5,
+    "text": "BIG vouch, was super quick with order. Everything went smoothly!!!",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Perfect will use again",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Very kind and chill to talk too",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "To the point Effective Understanding. Wishing you sucess keep it up",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Professional, Quick, To the point",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "very quick and helpful",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Friendliest person out there Everything went so fast 5/5",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Fast service as always",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "So speedy surprised it didn’t crash ngl, gets the job DONE",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Quick and good at what he does.",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Great very angry man, would buy again",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Quick luh service and very great guy",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Good communication and great service",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Cool dude, fast delivery and was active in ticket if needed",
+    "month": "2026-06"
+   },
+   {
+    "rating": 5,
+    "text": "Great, good chat too, service was very good, good attention :D",
+    "month": "2026-06"
+   }
+  ]
+ }
 }
