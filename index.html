@@ -758,7 +758,7 @@ function ordDraw(){
   if(deal.length){$("odeal").textContent=deal.join(" ");$("odeal").hidden=false}
   var rated=false;
   for(var k=0;k<ords.orders.length;k++){var o=ords.orders[k],li=document.createElement("li"),a=document.createElement("strong"),b=document.createElement("span"),c=document.createElement("small"),e=document.createElement("span"),w=new Date(o.at),ids=again(o.p);
-    a.textContent=o.p?t(o.p):t("Order");b.className="amt";b.textContent=o.a;c.textContent=o.at?day(w.getDate(),w.getMonth()+1)+" "+w.getFullYear():"";e.className="st "+o.s;e.textContent=t(OSTATE[o.s]||"Paid");
+    a.textContent=o.p?t(o.p):t("Order");b.className="amt";b.textContent=o.a;c.textContent=o.at?day(w.getDate(),w.getMonth()+1)+" "+w.getFullYear()+", "+w.getHours()+":"+("0"+w.getMinutes()).slice(-2):""; // the buyer's own timee.className="st "+o.s;e.textContent=t(OSTATE[o.s]||"Paid");
     li.appendChild(a);li.appendChild(b);li.appendChild(c);li.appendChild(e);
     if(ids&&sheet.showModal){var g=document.createElement("button");g.type="button";g.className="again";g.textContent=t("Buy again");g.onclick=(function(x){return function(){for(var j=0;j<x.length;j++)basket[x[j]]=(basket[x[j]]||0)+1;save();closeOrders();show()}})(ids);li.appendChild(g)}
     if(o.s==="done"||o.s==="sent"||o.s==="paid")rated=true;list.appendChild(li)}
