@@ -3,16 +3,20 @@
  "average": null,
  "reviews": [],
  "ratings": {
-  "count": 342,
+  "count": 343,
   "average": 4.99,
   "stars": [
-   340,
+   341,
    1,
    0,
    0,
    1
   ],
   "latest": [
+   {
+    "rating": 5,
+    "date": "2026-12-18"
+   },
    {
     "rating": 5,
     "date": "2026-12-18"
@@ -28,10 +32,6 @@
    {
     "rating": 5,
     "date": "2026-12-16"
-   },
-   {
-    "rating": 5,
-    "date": "2026-12-15"
    }
   ],
   "comments": [
@@ -109,6 +109,51 @@
     "rating": 5,
     "text": "Great, good chat too, service was very good, good attention :D",
     "month": "2026-06"
+   }
+  ]
+ },
+ "vouches": {
+  "count": 549,
+  "latest": [
+   {
+    "text": "Absolutely amazing. Fast, friendly, know what they're doing. Genuinley the best service out there. 10/10.",
+    "month": "2026-10"
+   },
+   {
+    "text": "Absolute legends. Quick, fast and friendly. Will be back!",
+    "month": "2026-10"
+   },
+   {
+    "text": "The best to use and u can trust them 100%",
+    "month": "2026-10"
+   },
+   {
+    "text": "Great service and very quick 10/10",
+    "month": "2026-10"
+   },
+   {
+    "text": "3rd time 10 out of 10",
+    "month": "2026-09"
+   },
+   {
+    "text": "10/10 legit and fast",
+    "month": "2026-09"
+   },
+   {
+    "text": "That’s why he’s the goat THE GOATTT",
+    "month": "2026-09"
+   },
+   {
+    "text": "10/10, confident, fast and sooo cheap",
+    "month": "2026-09"
+   },
+   {
+    "text": "He’s great for sure!!",
+    "month": "2026-09"
+   },
+   {
+    "text": "10/10 fast and clean !!",
+    "month": "2026-09"
    }
   ]
  }
