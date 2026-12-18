@@ -945,12 +945,16 @@ function ratings(d){
 function vouches(d){
   if(!d||!(d.count>0))return;
   var box=document.querySelectorAll(".proof>div")[2];if(box)tell(function(){box.innerHTML=t("<b>$1</b>vouches",Number(d.count))});
+  // Newest vouches go first in the whole slider (owner asked, 18 Dec 2026), with the customer's ticket stars when the bot
+  // found them. A vouch already further down the page is moved up instead of shown twice.
   function key(s){return String(s).replace(/[\u201c\u201d"\s\u2605\u2606.,!?]/g,"").toLowerCase()}
-  var qs=track.querySelectorAll("blockquote"),old=null,have={},l=d.latest||[],k;
-  for(k=0;k<qs.length;k++){var c=qs[k].cloneNode(true),f=c.querySelector("footer");if(f){if(!old&&/vouch/i.test(f.textContent))old=qs[k];c.removeChild(f)}have[key(c.textContent)]=1}
-  for(k=0;k<l.length;k++)(function(r){if(!r||!r.text||have[key(r.text)])return;have[key(r.text)]=1;
-    var q=document.createElement("blockquote"),x=document.createElement("div"),ft=document.createElement("footer"),m=String(r.month).split("-");
-    x.textContent="\u201c"+r.text+"\u201d";q.appendChild(x);q.appendChild(ft);track.insertBefore(q,old);
+  var qs=track.querySelectorAll("blockquote"),have={},done={},l=d.latest||[],top=track.firstElementChild,k;
+  for(k=0;k<qs.length;k++){var c=qs[k].cloneNode(true),f=c.querySelector("footer"),s=c.querySelector(".stars");if(f)c.removeChild(f);if(s)s.parentNode.removeChild(s);have[key(c.textContent)]=qs[k]}
+  for(k=0;k<l.length;k++)(function(r){if(!r||!r.text||done[key(r.text)])return;done[key(r.text)]=1;var was=have[key(r.text)];
+    var q=document.createElement("blockquote"),x=document.createElement("div"),ft=document.createElement("footer"),m=String(r.month).split("-"),n=Number(r.rating);
+    if(n>=1&&n<=5){var st=document.createElement("span");st.className="stars";st.setAttribute("role","img");st.textContent="\u2605\u2605\u2605\u2605\u2605".slice(0,n)+"\u2606\u2606\u2606\u2606\u2606".slice(n);q.appendChild(st);tell(function(){st.setAttribute("aria-label",t("$1 out of 5 stars",n))})}
+    x.textContent="\u201c"+r.text+"\u201d";q.appendChild(x);q.appendChild(ft);track.insertBefore(q,top);
+    if(was&&was!==top&&was.parentNode)was.parentNode.removeChild(was);else if(was===top){top=was.nextElementSibling;was.parentNode.removeChild(was)}
     tell(function(){ft.textContent=t("Discord vouch")+", "+when(m[0],Number(m[1]))})})(l[k]);
   slide=0;track.scrollLeft=0;place();
 }
