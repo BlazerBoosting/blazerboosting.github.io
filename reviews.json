@@ -3,10 +3,10 @@
  "average": null,
  "reviews": [],
  "ratings": {
-  "count": 343,
+  "count": 344,
   "average": 4.99,
   "stars": [
-   341,
+   342,
    1,
    0,
    0,
@@ -23,11 +23,11 @@
    },
    {
     "rating": 5,
-    "date": "2026-12-17"
+    "date": "2026-12-18"
    },
    {
     "rating": 5,
-    "date": "2026-12-16"
+    "date": "2026-12-17"
    },
    {
     "rating": 5,
