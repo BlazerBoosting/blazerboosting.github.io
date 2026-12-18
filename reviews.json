@@ -117,7 +117,8 @@
   "latest": [
    {
     "text": "Absolutely amazing. Fast, friendly, know what they're doing. Genuinley the best service out there. 10/10.",
-    "month": "2026-10"
+    "month": "2026-10",
+    "rating": 5
    },
    {
     "text": "Absolute legends. Quick, fast and friendly. Will be back!",
@@ -125,23 +126,28 @@
    },
    {
     "text": "The best to use and u can trust them 100%",
-    "month": "2026-10"
+    "month": "2026-10",
+    "rating": 5
    },
    {
     "text": "Great service and very quick 10/10",
-    "month": "2026-10"
+    "month": "2026-10",
+    "rating": 5
    },
    {
     "text": "3rd time 10 out of 10",
-    "month": "2026-09"
+    "month": "2026-09",
+    "rating": 5
    },
    {
     "text": "10/10 legit and fast",
-    "month": "2026-09"
+    "month": "2026-09",
+    "rating": 5
    },
    {
     "text": "That’s why he’s the goat THE GOATTT",
-    "month": "2026-09"
+    "month": "2026-09",
+    "rating": 5
    },
    {
     "text": "10/10, confident, fast and sooo cheap",
@@ -153,7 +159,8 @@
    },
    {
     "text": "10/10 fast and clean !!",
-    "month": "2026-09"
+    "month": "2026-09",
+    "rating": 5
    }
   ]
  }
