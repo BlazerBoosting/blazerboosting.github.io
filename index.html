@@ -566,7 +566,7 @@ function queueLive(){
   if(document.hidden)return; // starts again when they come back to the page
   clearTimeout(qtimer);queueLine();if(typeof API==="undefined"||!API){queueLoad();return queueSoon(3e5)}
   var q=new XMLHttpRequest(),over=false;function bad(){if(over)return;over=true;queueLoad();queueSoon(6e4)}
-  try{q.open("GET",API+"/live"+watchAsk());q.timeout=8e3;q.onload=function(){try{var d=JSON.parse(q.responseText);if(q.status!==200||!(d.queue>=0)||!(d.age>=0))return bad();over=true;var now=new Date().getTime();waiting={n:Math.floor(d.queue),at:now-d.age,staff:Array.isArray(d.staff)?d.staff.map(String):null,live:true};watchers(d.viewers);queueLine();queueSoon(now-qopen<6e5?1e4:3e4)}catch(e){bad()}};q.onerror=q.ontimeout=bad;q.send()}catch(e){bad()}
+  try{q.open("GET",API+"/live"+watchAsk());q.timeout=8e3;q.onload=function(){try{var d=JSON.parse(q.responseText);if(q.status!==200||!(d.queue>=0)||!(d.age>=0))return bad();over=true;var now=new Date().getTime();waiting={n:Math.floor(d.queue),at:now-d.age,staff:Array.isArray(d.staff)?d.staff.map(String):null,live:true};watchers(d.viewers);if(d.visits>0&&typeof showVisits==="function")showVisits(d.visits);queueLine();queueSoon(now-qopen<6e5?1e4:3e4)}catch(e){bad()}};q.onerror=q.ontimeout=bad;q.send()}catch(e){bad()}
 }
 function queueLoad(){try{var q=new XMLHttpRequest();q.open("GET","visits.json?q"+Math.floor(new Date().getTime()/6e4));q.onload=function(){try{var d=JSON.parse(q.responseText);if(q.status===200&&d.queue>=0&&d.at)waiting={n:Math.floor(d.queue),at:Number(d.at),staff:Array.isArray(d.staff)?d.staff.map(String):null}}catch(e){}queueLine()};q.onerror=queueLine;q.send()}catch(e){}}
 function draw(){PERBEST=null;
