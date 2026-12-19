@@ -609,7 +609,7 @@ function ready(){
   var s=sum(),one=s.count===1&&s.total===s.full;drawn++;$("pp").hidden=true;$("pp").innerHTML="";pay.hidden=false;
   pay.textContent=t("Pay $1",SIGN[cur]+cash(s.total));$("payalt").hidden=true;pay.setAttribute("aria-disabled",agree.checked?"false":"true");
   pay.removeAttribute("href");
-  if(one&&agree.checked){$("payalt").href=LINKS[s.ids[0]][cur].link;$("payalt").textContent=t("Want Apple Pay, or no buttons showing? Pay on PayPal's page");$("payalt").hidden=false}
+  if(one&&agree.checked&&LINKS[s.ids[0]][cur].link!=="#"){$("payalt").href=LINKS[s.ids[0]][cur].link;$("payalt").textContent=t("Want Apple Pay, or no buttons showing? Pay on PayPal's page");$("payalt").hidden=false}
   if(s.count&&agree.checked)checkout(s);
 }
 function fail(x){$("msg").textContent=x?t(x):""}
@@ -646,7 +646,7 @@ function giftName(){var v=$("giftname").value.trim().toLowerCase().replace(/^@/,
 function giftBad(x){if(!me||!$("giftq").checked)return "";var g=giftName();if(!g)return "Please type your friend's Discord username, or untick the gift box.";return ("u:"+me.id+"|g:"+g+"|"+x).length<127?"":"That's too many different items for one gift. Please gift fewer at once."}
 function giftDraw(){$("giftbox").hidden=!me;if(!me)$("giftq").checked=false;$("giftin").hidden=!$("giftq").checked;$("giftl").lastChild.textContent=t("🎁 This is a gift for a friend");$("giftname").placeholder=t("Friend's Discord username");$("giftname").setAttribute("aria-label",t("Friend's Discord username"));$("gifthelp").textContent=t("They need to be in our Discord. After you pay, they're added to your ticket and staff boost their account.")}
 $("giftq").onchange=giftDraw; // drawLogin runs again on a language change, and draws this too
-function drawLogin(){giftDraw();$("acct").hidden=!sheet.showModal||!window.fetch;$("login").hidden=$("loginwhy").hidden=!!me;$("hello").hidden=!me;if(me)$("helloname").textContent=t("Logged in as $1",me.name);$("login2").hidden=!!me||$("acct").hidden;$("login3").hidden=$("acct").hidden;$("login3").className=me?"in":"";$("login3").innerHTML="<span></span><span></span>";$("login3").firstChild.textContent=me?me.name:t("Log in with Discord");$("login3").lastChild.textContent=me?me.name:t("Log in");$("aftauto").hidden=!me;$("aftman").hidden=!!me;$("memhint").hidden=!!me||live(code)}
+function drawLogin(){giftDraw();$("acct").hidden=!sheet.showModal||!window.fetch;$("login").hidden=$("loginwhy").hidden=!!me;$("hello").hidden=!me;if(me)$("helloname").textContent=t("Logged in as $1",me.name);$("login2").hidden=!!me||$("acct").hidden;$("login3").hidden=$("acct").hidden;$("login3").className=me?"in":"";$("login3").innerHTML="<span></span><span></span>";$("login3").firstChild.textContent=me?me.name:t("Log in with Discord");$("login3").lastChild.textContent=me?me.name:t("Log in");$("aftauto").hidden=!me;$("aftman").hidden=!!me;$("memhint").hidden=!!me||live(code);if(typeof bossDraw==="function")bossDraw()}
 function ask(path,body){return fetch(API+path,{method:body?"POST":"GET",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined}).then(function(r){if(r.status===401)logout();if(!r.ok)throw new Error(r.status);return r.json()})}
 // Asks the bot for something and waits up to about 30 seconds. done(null) means no answer.
 function job(body,done){var n=0;function none(){done(null)}ask("/job",body).then(function(j){(function look(){ask("/job?id="+j.id).then(function(r){if(r.done)return done(r.result);if(++n>20)return none();setTimeout(look,1500)}).then(null,none)})()}).then(null,none)}
@@ -683,6 +683,69 @@ function add(e){
   basket[id]=1;save();tally("1-added-a-boost","Added a boost");
 }
 for(i=0;i<rows.length;i++)rows[i].onclick=add;
+// Products the owner adds on the website (owner asked, 19 Dec 2026). The list lives in the helper (GET /products) and shows as
+// cards in the section the owner picked. Basket checkout only, so they have no fixed PayPal link and old phones don't see them.
+// The bot checks every payment's price against the same list (commands/site-payments.js). Only the owners see "Manage products".
+var MINE=[],BOSSES=["1185528758350905366","1476925303367663626"],CATNAMES={levels:"Levels",pconly:"PC only",bundles:"Bundles",prestiges:"Prestiges",boards:"Event boards",extras:"Challenges and extras",more:"More"};
+function mineCard(p){var a=document.createElement("a"),nm=document.createElement("span"),st=document.createElement("strong"),pr=document.createElement("span"),g=document.createElement("span");
+  a.className="item";a.href="#";a.setAttribute("data-id",p.id);a.setAttribute("data-mine","1");nm.className="name";st.textContent=p.name;nm.appendChild(st);
+  if(p.desc){var sm=document.createElement("small");sm.textContent=p.desc;nm.appendChild(sm)}pr.className="price";g.className="go";g.textContent=t("Add");
+  a.appendChild(nm);a.appendChild(pr);a.appendChild(g);a.onclick=add;return a}
+function mineSection(cat){var d=$(cat);if(d)return d;d=document.createElement("details");d.id=cat;d.className="cat";var s=document.createElement("summary"),sp=document.createElement("span");sp.textContent=t("More");s.appendChild(sp);d.appendChild(s);var ex=$("extras");ex.parentNode.insertBefore(d,ex.nextSibling);return d}
+function mineShow(list){
+  var k,olds=document.querySelectorAll(".item[data-mine]");for(k=0;k<olds.length;k++)olds[k].parentNode.removeChild(olds[k]);
+  for(k=0;k<MINE.length;k++){delete LINKS[MINE[k].id];delete NO_CODE[MINE[k].id]}
+  MINE=list;if($("more")&&!list.some(function(p){return p.cat==="more"&&!p.off}))$("more").parentNode.removeChild($("more"));
+  for(k=0;k<list.length;k++){var p=list[k];if(p.off)continue;LINKS[p.id]={name:p.name,GBP:{price:p.GBP,link:"#"},USD:{price:p.USD,link:"#"},EUR:{price:p.EUR,link:"#"},pc:p.pc};if(!p.deal)NO_CODE[p.id]=1;mineSection(p.cat).appendChild(mineCard(p))}
+  try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(/^c_/.test(o)&&LINKS[o]&&!basket[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
+  for(var b in basket)if(!LINKS[b])delete basket[b];
+  rows=document.querySelectorAll(".item");draw();bossDraw()}
+function mineLoad(){if(!sheet.showModal||!window.fetch)return;fetch(API+"/products").then(function(r){return r.json()}).then(function(d){if(d&&Array.isArray(d.products))mineShow(d.products)}).then(null,function(){})}
+// The owners' panel: add, change, hide and bring back products. Saving sends the whole list; the helper checks it.
+function bossDraw(){var on=!!me&&BOSSES.indexOf(me.id)>=0&&!!sheet.showModal,b=$("bossbtn");
+  if(!on){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement("button");b.id="bossbtn";b.type="button";b.textContent="⚙️ Manage products (owner only)";b.style.cssText="display:block;margin:0 auto 16px;padding:10px 18px;border-radius:999px;border:1px solid #c77dff;background:#2a1640;color:#fff;font:inherit;cursor:pointer";b.onclick=bossOpen;var top=document.querySelector("details.cat");top.parentNode.insertBefore(b,top)}
+  b.hidden=false}
+function bossEl(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!==undefined)e.textContent=text;return e}
+var bossEdit="";
+function bossOpen(){var d=$("boss");
+  if(!d){d=document.createElement("dialog");d.id="boss";d.style.cssText="max-width:520px;width:92vw;border:1px solid #c77dff;border-radius:18px;background:#160d22;color:#fff;padding:20px";document.body.appendChild(d)}
+  bossFill();d.showModal()}
+function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-sizing:border-box;margin:4px 0 10px;padding:9px 10px;border-radius:10px;border:1px solid #4a2d6b;background:#0e0817;color:#fff;font:inherit";
+  d.appendChild(bossEl("h3","margin:0 0 4px","Manage products"));d.appendChild(bossEl("p","margin:0 0 14px;opacity:.75;font-size:.9em","Only you can see this. New products show for everyone straight away and are paid through the basket. The bot checks every payment against these prices."));
+  var list=bossEl("div","margin-bottom:14px");
+  if(!MINE.length)list.appendChild(bossEl("p","opacity:.6;margin:0","No products added yet."));
+  for(k=0;k<MINE.length;k++)(function(p){var r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d"+(p.off?";opacity:.5":""));
+    r.appendChild(bossEl("span","flex:1",p.name+" · £"+p.GBP+" · "+(CATNAMES[p.cat]||p.cat)+(p.off?" (hidden)":"")));
+    var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=p.id;bossFill()};r.appendChild(e);
+    var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(p.off?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",p.off?"Show":"Hide");h.type="button";h.onclick=function(){bossSave(MINE.map(function(x){return x.id===p.id?bossCopy(x,{off:!p.off}):x}))};r.appendChild(h);
+    list.appendChild(r)})(MINE[k]);
+  d.appendChild(list);
+  var was=null;for(k=0;k<MINE.length;k++)if(MINE[k].id===bossEdit)was=MINE[k];if(!was)bossEdit="";
+  d.appendChild(bossEl("h4","margin:6px 0 8px",was?"Change "+was.name:"Add a product"));
+  function field(label,id,val,type){d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85",label));var i=bossEl("input",inp);i.id=id;i.type=type||"text";if(val!==undefined&&val!==null)i.value=val;d.appendChild(i);return i}
+  field("Name (shown on the card and the order)","bname",was&&was.name).maxLength=60;
+  field("Short line under the name (optional)","bdesc",was&&was.desc).maxLength=90;
+  d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85","Section"));var sel=bossEl("select",inp);sel.id="bcat";for(var c in CATNAMES){var o=bossEl("option","",CATNAMES[c]);o.value=c;sel.appendChild(o)}sel.value=was?was.cat:"more";d.appendChild(sel);
+  var gb=field("Price in £","bgbp",was&&was.GBP,"number");gb.step="0.01";gb.min="0.01";
+  var us=field("Price in $ (filled in from £ if empty)","busd",was&&was.USD,"number");us.step="0.01";var eu=field("Price in € (filled in from £ if empty)","beur",was&&was.EUR,"number");eu.step="0.01";
+  function tick(id,label,on){var l=bossEl("label","display:flex;gap:8px;align-items:center;margin:4px 0"),x=bossEl("input");x.type="checkbox";x.id=id;x.checked=!!on;l.appendChild(x);l.appendChild(document.createTextNode(label));d.appendChild(l)}
+  tick("bpc","PC players only",was&&was.pc);tick("bdeal","Sales and discount codes apply to it",was&&was.deal);
+  var msg=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");msg.id="bmsg";d.appendChild(msg);
+  var row=bossEl("div","display:flex;gap:10px;justify-content:flex-end");
+  var cl=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Close");cl.type="button";cl.onclick=function(){bossEdit="";d.close()};
+  if(was){var nw=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","New product instead");nw.type="button";nw.onclick=function(){bossEdit="";bossFill()};row.appendChild(nw)}
+  var sv=bossEl("button","padding:9px 16px;border-radius:10px;border:0;background:#9b4dff;color:#fff;cursor:pointer;font-weight:600",was?"Save changes":"Add product");sv.type="button";sv.onclick=bossAdd;
+  row.appendChild(cl);row.appendChild(sv);d.appendChild(row)}
+function bossCopy(x,more){var y={},k;for(k in x)y[k]=x[k];for(k in more)y[k]=more[k];return y}
+function bossAdd(){var name=$("bname").value.replace(/\s+/g," ").trim(),g=Number($("bgbp").value),u=Number($("busd").value)||Math.round(g*132)/100,e=Number($("beur").value)||Math.round(g*115)/100;
+  if(name.length<2)return $("bmsg").textContent="Give it a name.";if(!(g>=0.01&&g<=5000))return $("bmsg").textContent="Put a £ price between 0.01 and 5000.";if(!(u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Check the $ and € prices.";
+  var id=bossEdit;if(!id){var base="c_"+(name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,18)||"item"),n=1;id=base;while(LINKS[id]||MINE.some(function(x){return x.id===id}))id=base+"_"+(++n)}
+  var p={id:id,name:name,desc:$("bdesc").value.replace(/\s+/g," ").trim(),cat:$("bcat").value,GBP:g,USD:u,EUR:e,pc:$("bpc").checked,deal:$("bdeal").checked,off:false},had=false;
+  var next=MINE.map(function(x){if(x.id===id){had=true;return bossCopy(x,p)}return x});if(!had)next.push(p);bossSave(next)}
+function bossSave(list){if($("bmsg"))$("bmsg").textContent="Saving…";
+  ask("/products",{products:list}).then(function(r){bossEdit="";mineShow(r.products||[]);bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent="Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again."})}
+mineLoad();
 // Shortcuts open the section before the page jumps to it
 var jump=document.querySelectorAll(".jump a");for(i=0;i<jump.length;i++)jump[i].onclick=function(){var d=$(this.getAttribute("href").slice(1));if(d)d.open=true};
 // Level helper: the cheapest mix of level boosts that reaches the level they want
