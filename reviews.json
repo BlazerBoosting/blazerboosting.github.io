@@ -9,10 +9,10 @@
   }
  ],
  "ratings": {
-  "count": 349,
+  "count": 350,
   "average": 4.99,
   "stars": [
-   347,
+   348,
    1,
    0,
    0,
@@ -37,7 +37,7 @@
    },
    {
     "rating": 5,
-    "date": "2026-12-18"
+    "date": "2026-12-19"
    }
   ],
   "comments": [
@@ -141,7 +141,8 @@
    },
    {
     "text": "Blazer came through again showed love again and was quick again! appreciate it always good business",
-    "month": "2026-12"
+    "month": "2026-12",
+    "rating": 5
    },
    {
     "text": "Great service by Blazer help me really good always let me know when and gives sign and really good translate thank u guys wil maybe make more purchases",
