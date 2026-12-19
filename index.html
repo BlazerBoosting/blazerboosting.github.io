@@ -691,11 +691,11 @@ function mineCard(p){var a=document.createElement("a"),nm=document.createElement
   a.className="item";a.href="#";a.setAttribute("data-id",p.id);a.setAttribute("data-mine","1");nm.className="name";st.textContent=p.name;nm.appendChild(st);
   if(p.desc){var sm=document.createElement("small");sm.textContent=p.desc;nm.appendChild(sm)}pr.className="price";g.className="go";g.textContent=t("Add");
   a.appendChild(nm);a.appendChild(pr);a.appendChild(g);a.onclick=add;return a}
-function mineSection(cat){var d=$(cat);if(d)return d;d=document.createElement("details");d.id=cat;d.className="cat";var s=document.createElement("summary"),sp=document.createElement("span");sp.textContent=t("More");s.appendChild(sp);d.appendChild(s);var ex=$("extras");ex.parentNode.insertBefore(d,ex.nextSibling);return d}
+function mineSection(cat){var d=document.querySelector('details.cat[id="'+cat+'"]');if(d)return d; // not $(): the level helper's note is also id "pconly"d=document.createElement("details");d.id=cat;d.className="cat";var s=document.createElement("summary"),sp=document.createElement("span");sp.textContent=t("More");s.appendChild(sp);d.appendChild(s);var ex=$("extras");ex.parentNode.insertBefore(d,ex.nextSibling);return d}
 function mineShow(list){
   var k,olds=document.querySelectorAll(".item[data-mine]");for(k=0;k<olds.length;k++)olds[k].parentNode.removeChild(olds[k]);
   for(k=0;k<MINE.length;k++){delete LINKS[MINE[k].id];delete NO_CODE[MINE[k].id]}
-  MINE=list;if($("more")&&!list.some(function(p){return p.cat==="more"&&!p.off}))$("more").parentNode.removeChild($("more"));
+  var more=document.querySelector('details.cat[id="more"]');MINE=list;if(more&&!list.some(function(p){return p.cat==="more"&&!p.off}))more.parentNode.removeChild(more);
   for(k=0;k<list.length;k++){var p=list[k];if(p.off)continue;LINKS[p.id]={name:p.name,GBP:{price:p.GBP,link:"#"},USD:{price:p.USD,link:"#"},EUR:{price:p.EUR,link:"#"},pc:p.pc};if(!p.deal)NO_CODE[p.id]=1;mineSection(p.cat).appendChild(mineCard(p))}
   try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(/^c_/.test(o)&&LINKS[o]&&!basket[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
   for(var b in basket)if(!LINKS[b])delete basket[b];
