@@ -697,7 +697,16 @@ function mineSection(cat){var d=document.querySelector('details.cat[id="'+cat+'"
 var ORIG={},EDITS={},TOUCHED={},NOGIFT={},NOFRIEND={};
 function origGrab(){for(var k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),st=rows[k].querySelector("strong"),sm=rows[k].querySelector("small");if(!LINKS[id]||id==="ownertest"||rows[k].getAttribute("data-mine"))continue;
   ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
-function editApply(edits){var id,c,o,e;NOGIFT={};NOFRIEND={};
+// Scheduled price rises: the same as commands/price-rises.js (owner chose 19 Dec 2026). Every product up 15% from
+// 5 Jan 2027 00:00 UK. New price = pence × (100 + pct) / 100, rounded. The owner's own change (Manage products) wins.
+var RISES=[{at:Date.UTC(2027,0,5),pct:15}],EDITRAW={};
+function riseTo(price,pct){return (Math.round(Math.round(Number(price)*100)*(100+pct)/100)/100).toFixed(2)}
+function risen(edits){var out={},k,r,now=new Date().getTime();for(k in edits)out[k]=edits[k];
+  for(r=0;r<RISES.length;r++)if(now>=RISES[r].at)for(k in ORIG)if(!out[k])out[k]={name:"",desc:"",GBP:riseTo(ORIG[k].GBP,RISES[r].pct),USD:riseTo(ORIG[k].USD,RISES[r].pct),EUR:riseTo(ORIG[k].EUR,RISES[r].pct),rise:true};
+  return out}
+// A page left open over the switch-over moves to the new prices on time.
+(function(){var now=new Date().getTime();for(var r=0;r<RISES.length;r++){var wait=RISES[r].at-now;if(wait>0&&wait<864e5)setTimeout(function(){editApply(EDITRAW);if(typeof fill==="function"&&sheet.open)fill();draw()},wait+1000)}})();
+function editApply(raw){EDITRAW=raw||{};var edits=risen(EDITRAW),id,c,o,e;NOGIFT={};NOFRIEND={};
   for(id in ORIG){o=ORIG[id];e=edits[id];if(!LINKS[id])continue;
     for(c in {GBP:1,USD:1,EUR:1}){LINKS[id][c].price=e?e[c]:o[c];LINKS[id][c].link=e&&Number(e[c])!==Number(o[c])?"#":o.link[c]}
     if(e&&e.name)LINKS[id].show=e.name;else delete LINKS[id].show;if(e&&e.nogift)NOGIFT[id]=1;if(e&&e.nofriend)NOFRIEND[id]=1}
@@ -755,7 +764,7 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     var m0=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");m0.id="bmsg";d.appendChild(m0);
     var r0=bossEl("div","display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap");
     var c0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Close");c0.type="button";c0.onclick=function(){bossEdit="";d.close()};r0.appendChild(c0);
-    if(EDITS[bossEdit]){var b0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Back to original");b0.type="button";b0.onclick=function(){var next=bossCopy(EDITS,{});delete next[bossEdit];bossSave(MINE,next)};r0.appendChild(b0)}
+    if(EDITS[bossEdit]){var b0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Back to original");b0.type="button";b0.onclick=function(){var next=bossCopy(EDITRAW,{});delete next[bossEdit];bossSave(MINE,next)};r0.appendChild(b0)}
     var s0=bossEl("button","padding:9px 16px;border-radius:10px;border:0;background:#9b4dff;color:#fff;cursor:pointer;font-weight:600","Save changes");s0.type="button";s0.onclick=bossStock;r0.appendChild(s0);
     d.appendChild(r0);return}
   var was=null;for(k=0;k<MINE.length;k++)if(MINE[k].id===bossEdit)was=MINE[k];if(!was)bossEdit="";
@@ -783,12 +792,12 @@ function bossAdd(){var name=$("bname").value.replace(/\s+/g," ").trim(),g=Number
 function bossStock(){var o=ORIG[bossEdit],name=$("bname").value.replace(/\s+/g," ").trim(),desc=$("bdesc").value.replace(/\s+/g," ").trim(),g=Number($("bgbp").value),u=Number($("busd").value),e=Number($("beur").value);
   if(name&&name.length<2)return $("bmsg").textContent="Make the name at least 2 letters, or leave it empty.";
   if(!(g>=0.01&&g<=5000&&u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Put prices between 0.01 and 5000.";
-  var next=bossCopy(EDITS,{}),same=!name&&!desc&&$("bgift").checked&&$("bfriend").checked&&g===Number(o.GBP)&&u===Number(o.USD)&&e===Number(o.EUR);
+  var next=bossCopy(EDITRAW,{}),same=!name&&!desc&&$("bgift").checked&&$("bfriend").checked&&g===Number(o.GBP)&&u===Number(o.USD)&&e===Number(o.EUR);
   if(same)delete next[bossEdit];else next[bossEdit]={name:name,desc:desc,GBP:g,USD:u,EUR:e,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked};
   var keep=bossEdit;bossSave(MINE,next,keep)}
 function bossSave(list,edits,keep){if($("bmsg"))$("bmsg").textContent="Saving…";
-  ask("/products",{products:list,edits:edits||EDITS}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent="Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again."})}
-origGrab();mineLoad();
+  ask("/products",{products:list,edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent="Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again."})}
+origGrab();editApply({});draw();mineLoad();
 // Shortcuts open the section before the page jumps to it
 var jump=document.querySelectorAll(".jump a");for(i=0;i<jump.length;i++)jump[i].onclick=function(){var d=$(this.getAttribute("href").slice(1));if(d)d.open=true};
 // Level helper: the cheapest mix of level boosts that reaches the level they want
