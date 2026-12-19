@@ -3,10 +3,10 @@
  "average": null,
  "reviews": [],
  "ratings": {
-  "count": 347,
+  "count": 348,
   "average": 4.99,
   "stars": [
-   345,
+   346,
    1,
    0,
    0,
@@ -23,7 +23,7 @@
    },
    {
     "rating": 5,
-    "date": "2026-12-18"
+    "date": "2026-12-19"
    },
    {
     "rating": 5,
@@ -35,6 +35,12 @@
    }
   ],
   "comments": [
+   {
+    "rating": 5,
+    "text": "Great service",
+    "month": "2026-12",
+    "fresh": true
+   },
    {
     "rating": 5,
     "text": "The person doing it was really good was fast and easy",
