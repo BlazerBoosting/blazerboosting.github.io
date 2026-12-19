@@ -138,8 +138,13 @@
   ]
  },
  "vouches": {
-  "count": 551,
+  "count": 552,
   "latest": [
+   {
+    "text": "Blazer was surprised with the very quick order, bro is the goat",
+    "month": "2026-12",
+    "rating": 5
+   },
    {
     "text": "Blazer appreciate the board and levels always coming through for everyone like a champ",
     "month": "2026-12",
@@ -180,11 +185,6 @@
    },
    {
     "text": "Blazer very quick delivery and very generous and thoughtful. Trust worthy guy",
-    "month": "2026-10",
-    "rating": 5
-   },
-   {
-    "text": "Blazer the best🥳",
     "month": "2026-10",
     "rating": 5
    }
