@@ -1,7 +1,13 @@
 {
- "count": 0,
- "average": null,
- "reviews": [],
+ "count": 1,
+ "average": 5,
+ "reviews": [
+  {
+   "rating": 5,
+   "text": "Very good service fast work always let u notice how it goes everything goes smoothly and the staff team are very polite and professional",
+   "month": "2026-12"
+  }
+ ],
  "ratings": {
   "count": 349,
   "average": 4.99,
