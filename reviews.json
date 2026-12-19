@@ -126,8 +126,13 @@
   ]
  },
  "vouches": {
-  "count": 551,
+  "count": 552,
   "latest": [
+   {
+    "text": "Blazer appreciate the board and levels always coming through for everyone like a champ",
+    "month": "2026-12",
+    "rating": 5
+   },
    {
     "text": "Blazer came through again showed love again and was quick again! appreciate it always good business",
     "month": "2026-12"
@@ -167,11 +172,6 @@
    },
    {
     "text": "Blazer the best🥳",
-    "month": "2026-10",
-    "rating": 5
-   },
-   {
-    "text": "Blazer fast delivery really recommend this service 👌🏻",
     "month": "2026-10",
     "rating": 5
    }
