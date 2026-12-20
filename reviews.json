@@ -9,10 +9,10 @@
   }
  ],
  "ratings": {
-  "count": 352,
+  "count": 353,
   "average": 4.99,
   "stars": [
-   350,
+   351,
    1,
    0,
    0,
@@ -21,7 +21,7 @@
   "latest": [
    {
     "rating": 5,
-    "date": "2026-12-19"
+    "date": "2026-12-20"
    },
    {
     "rating": 5,
@@ -142,7 +142,8 @@
   "latest": [
    {
     "text": "Blazer 100 levels a goaaat!!!",
-    "month": "2026-12"
+    "month": "2026-12",
+    "rating": 5
    },
    {
     "text": "Blazer absolute goat gave me a lot of extra levels on top aswell top guy 👍",
