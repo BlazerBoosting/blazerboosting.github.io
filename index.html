@@ -346,18 +346,18 @@ if(mouse){
 <div>
 <p id="rvsum" hidden></p>
 <div id="rvtrack" tabindex="0" role="region" aria-label="Customer reviews">
-<blockquote data-at="2026-10">“Great service and very quick 10/10”<footer>Discord vouch, October 2026</footer></blockquote>
-<blockquote data-at="2026-10">“Absolute legends. Quick, fast and friendly. Will be back!”<footer>Discord vouch, October 2026</footer></blockquote>
-<blockquote data-at="2026-09">“10/10, confident, fast and sooo cheap”<footer>Discord vouch, September 2026</footer></blockquote>
-<blockquote data-at="2026-10">“The best to use and u can trust them 100%”<footer>Discord vouch, October 2026</footer></blockquote>
-<blockquote data-at="2026-09">“vouch 10/10 fast and cheap, definitely the best around”<footer>Discord vouch, September 2026</footer></blockquote>
-<blockquote data-at="2026-09">“Worked perfeclty for me ^^ Nice to be in stream and watch the process ^^ 5/5”<footer>Discord vouch, September 2026</footer></blockquote>
-<blockquote data-at="2026-07">“Can confirm i received the levels i purchased.”<footer>Discord vouch, July 2026</footer></blockquote>
-<blockquote data-at="2026-06">“Fastest service I've ever seen Best personalities as well 💯💯💯 Thanks for everything”<footer>Discord vouch, June 2026</footer></blockquote>
-<blockquote data-at="2026-06">“1000/10 would definitely recommend to others”<footer>Discord vouch, June 2026</footer></blockquote>
-<blockquote data-at="2026-04">“1000/10 absolutely amazing costumer service quick and easy”<footer>Discord vouch, April 2026</footer></blockquote>
-<blockquote data-at="2026-03">“10/10 dude is fast and reliable”<footer>Discord vouch, March 2026</footer></blockquote>
-<blockquote data-at="2026-02">“10/10% would chose this again,was quick and easy, cheap price great service and reply straight away would totally recommend 💯”<footer>Discord vouch, February 2026</footer></blockquote>
+<blockquote data-at="2026-10-01T20:24">“Great service and very quick 10/10”<footer>Discord vouch, 1 October 2026</footer></blockquote>
+<blockquote data-at="2026-10-11T10:57">“Absolute legends. Quick, fast and friendly. Will be back!”<footer>Discord vouch, 11 October 2026</footer></blockquote>
+<blockquote data-at="2026-09-19T23:11">“10/10, confident, fast and sooo cheap”<footer>Discord vouch, 19 September 2026</footer></blockquote>
+<blockquote data-at="2026-10-09T16:35">“The best to use and u can trust them 100%”<footer>Discord vouch, 9 October 2026</footer></blockquote>
+<blockquote data-at="2026-09-17T18:26">“vouch 10/10 fast and cheap, definitely the best around”<footer>Discord vouch, 17 September 2026</footer></blockquote>
+<blockquote data-at="2026-09-13T10:19">“Worked perfeclty for me ^^ Nice to be in stream and watch the process ^^ 5/5”<footer>Discord vouch, 13 September 2026</footer></blockquote>
+<blockquote data-at="2026-07-26T00:20">“Can confirm i received the levels i purchased.”<footer>Discord vouch, 26 July 2026</footer></blockquote>
+<blockquote data-at="2026-06-16T14:19">“Fastest service I've ever seen Best personalities as well 💯💯💯 Thanks for everything”<footer>Discord vouch, 16 June 2026</footer></blockquote>
+<blockquote data-at="2026-06-15T04:02">“1000/10 would definitely recommend to others”<footer>Discord vouch, 15 June 2026</footer></blockquote>
+<blockquote data-at="2026-04-01T02:40">“1000/10 absolutely amazing costumer service quick and easy”<footer>Discord vouch, 1 April 2026</footer></blockquote>
+<blockquote data-at="2026-03-08T07:52">“10/10 dude is fast and reliable”<footer>Discord vouch, 8 March 2026</footer></blockquote>
+<blockquote data-at="2026-02-23T16:24">“10/10% would chose this again,was quick and easy, cheap price great service and reply straight away would totally recommend 💯”<footer>Discord vouch, 23 February 2026</footer></blockquote>
 </div>
 <div id="rvnav" hidden><button id="rvprev" type="button" aria-label="Previous review">←</button><span id="rvpos" aria-live="polite"></span><button id="rvnext" type="button" aria-label="Next review">→</button></div>
 <div class="rvbox"><strong>Bought from us?</strong><p>Once you've claimed your order in our Discord, open the vouches channel and press <b>Review us on the website</b>. You pick the stars and write a few words. Only customers with a verified order can review, and your name is only shown if you choose.</p><a class="btn alt" href="https://discord.com/channels/1466304820242808965/1470906228950438111/1555958322354585603">Leave a review</a><p class="small">Not in our Discord yet? <a href="https://discord.gg/Kak6sMFu4h">Join first</a>.</p></div>
@@ -476,6 +476,8 @@ function t(s,a,b,c,d){
 function month(n){return MONTHS[L][n-1]||""}
 function day(d,m){return d+(LANGS[L]==="de"?". ":LANGS[L]==="es"?" de ":" ")+month(m)}
 function when(y,m){return month(m)+(LANGS[L]==="es"?" de ":" ")+y}
+// "2026-12-21T14:06" as "21 December 2026" (owner asked, 21 Dec 2026). Only the month when that's all there is.
+function dated(x){var p=String(x).slice(0,10).split("-");return p[2]?day(Number(p[2]),Number(p[1]))+(LANGS[L]==="es"?" de ":" ")+p[0]:when(p[0],Number(p[1]))}
 // Anonymous visit counting. See tiktok-shop/source/visits.js.
 var COUNT="https://blazerboosting.goatcounter.com",SHOW_FROM=1,told={},skip=/[?&]ownertest\b/.test(location.search)||!/^((www.)?blazerboosting.store|blazerboosting.github.io)$/.test(location.hostname)||!!navigator.webdriver;
 try{if(/[?&]notme\b/.test(location.search))localStorage.setItem("notme","1");if(/[?&]countme\b/.test(location.search))localStorage.removeItem("notme");if(localStorage.getItem("notme"))skip=true}catch(e){}
@@ -1047,7 +1049,7 @@ function words(list,get,set){for(var k=0;k<list.length;k++)(function(el){var en=
 (function(){
   var html=document.querySelectorAll("h1,header p,#helper h3,.seg span,#start,.tag,#fx span,.jump a,.proof>div,main h2,[data-w],.top h2,.cat summary span,.cat summary small,.item strong,.item small,main>p:not(#rvsum):not(#mynote),.wr>p,main ol>li,.rvbox strong,.rvbox p,.rvbox .btn,main details:not(.cat) summary,main details:not(.cat) p,body>footer p,#stitle,#totalword,label span,#shopping>p.small,#done>p:not(#txn),#copy,#done>.btn.pay,#manual>p,#manual>.btn.pay,#login,#login2,#loginwhy,#logout,#loginbad,#lastshow,#after h2,#after p,#after li,#after .btn,#afterclose");
   words(html,function(el){el.links=(el.innerHTML.match(/<a [^>]*>/g)||[]);return el.innerHTML.replace(/<a [^>]*>/g,"<a>")},function(el,s){var n=0;el.innerHTML=s.replace(/<a>/g,function(){return el.links[n++]})});
-  var feet=document.querySelectorAll("#rvtrack footer");for(var k=0;k<feet.length;k++)(function(el){var m=el.textContent.match(/, (\w+) (\d+)$/);if(m)onlang.push(function(){el.textContent=t("Discord vouch")+", "+when(m[2],MONTHS[0].indexOf(m[1])+1)})})(feet[k]);
+  var feet=document.querySelectorAll("#rvtrack footer");for(var k=0;k<feet.length;k++)(function(el){var a=el.parentNode.getAttribute("data-at");if(a)onlang.push(function(){el.textContent=t("Discord vouch")+", "+dated(a)})})(feet[k]);
   ["aria-label","placeholder","alt"].forEach(function(a){words(document.querySelectorAll("select["+a+"],.cur["+a+"],.cur button["+a+"],#lasthide["+a+"],#rvtrack["+a+"],#rvnav button["+a+"],#code["+a+"],header img["+a+"],video["+a+"]"),function(el){return el.getAttribute(a)},function(el,s){el.setAttribute(a,s)})});
 })();
 function speak(c){L=Math.max(0,LANGS.indexOf(c));document.documentElement.lang=L?LANGS[L]:"en-GB";$("lang").value=LANGS[L];for(var k=0;k<onlang.length;k++)onlang[k]();draw()}
@@ -1066,7 +1068,7 @@ $("rvprev").onclick=go(-1);$("rvnext").onclick=go(1);
 var wait;track.onscroll=function(){clearTimeout(wait);wait=setTimeout(settle,120)};
 track.onkeydown=function(e){if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();go(e.key==="ArrowLeft"?-1:1)()}};
 window.addEventListener("resize",function(){track.scrollLeft=slide*track.clientWidth});place();
-/* Every slide carries data-at (YYYY-MM). Sort newest first; same month keeps its order; fresh ratings ("~") go first in their month. Owner asked 19 Dec 2026. */
+/* Every slide carries data-at (day and time, UTC). Sort newest first, whatever kind it is. Owner asked 19 and 21 Dec 2026. */
 function newest(){var qs=[].slice.call(track.children);qs.forEach(function(q,i){q._i=i});qs.sort(function(a,b){var x=a.getAttribute("data-at")||"",y=b.getAttribute("data-at")||"";return x<y?1:x>y?-1:a._i-b._i});qs.forEach(function(q){track.appendChild(q)});slide=0;track.scrollLeft=0;place()}
 function ratings(d){
   if(!d||!(d.count>0)||!d.stars||!d.latest)return;
@@ -1078,7 +1080,7 @@ function ratings(d){
   tell(function(){$("rtavg").textContent=num()+" / 5";$("rtfrom").textContent=t("from $1 customer ratings of our team in Discord",d.count);$("rthead").textContent=t("Latest ratings")});
   for(var k=0;k<d.latest.length;k++)(function(r){var li=make("li",$("rtlatest")),m=String(r.date).split("-");starry(li,r.rating);var s=make("span",li);tell(function(){s.textContent=day(Number(m[2]),Number(m[1]))+(LANGS[L]==="es"?" de ":" ")+m[0]})})(d.latest[k]);
   var top=document.querySelectorAll(".proof>div")[1];tell(function(){top.innerHTML=t("<b>$1 / 5</b>from $2 ratings",num(),Number(d.count))});
-  var l=d.comments||[],top1=track.firstElementChild;for(k=0;k<l.length;k++)(function(r){var q=make("blockquote",track);if(r.fresh)track.insertBefore(q,top1);q.setAttribute("data-at",String(r.month)+(r.fresh?"~":""));var m=String(r.month).split("-");starry(q,r.rating);make("div",q).textContent="“"+r.text+"”";var f=make("footer",q);tell(function(){f.textContent=(r.name?r.name+", ":"")+t("Discord ticket rating")+", "+when(m[0],Number(m[1]))})})(l[k]);
+  var l=d.comments||[],top1=track.firstElementChild;for(k=0;k<l.length;k++)(function(r){var q=make("blockquote",track);if(r.fresh)track.insertBefore(q,top1);q.setAttribute("data-at",String(r.at||r.month));starry(q,r.rating);make("div",q).textContent="“"+r.text+"”";var f=make("footer",q);tell(function(){f.textContent=(r.name?r.name+", ":"")+t("Discord ticket rating")+", "+dated(r.at||r.month)})})(l[k]);
   (function(){var bs=$("bkscore"),st=make("span",bs,"stars");st.textContent=row(Math.round(d.average));var bt=make("span",bs);tell(function(){bt.textContent=t("$1 / 5 from $2 ratings",num(),Number(d.count))});
     var pick=[];for(var j=0;j<l.length;j++)if(l[j].fresh)pick.push(l[j]);for(j=0;j<l.length&&pick.length<2;j++)if(!l[j].fresh)pick.push(l[j]);
     for(j=0;j<2&&j<pick.length;j++){var q=make("div",$("bklist"));make("b",q).textContent="★★★★★".slice(0,pick[j].rating)+"☆☆☆☆☆".slice(pick[j].rating);make("span",q).textContent="“"+pick[j].text+"”"}
@@ -1096,18 +1098,18 @@ function vouches(d){
   var qs=track.querySelectorAll("blockquote"),have={},done={},l=d.latest||[],top=track.firstElementChild,k;
   for(k=0;k<qs.length;k++){var c=qs[k].cloneNode(true),f=c.querySelector("footer"),s=c.querySelector(".stars");if(f)c.removeChild(f);if(s)s.parentNode.removeChild(s);have[key(c.textContent)]=qs[k]}
   for(k=0;k<l.length;k++)(function(r){if(!r||!r.text||done[key(r.text)])return;done[key(r.text)]=1;var was=have[key(r.text)];
-    var q=document.createElement("blockquote"),x=document.createElement("div"),ft=document.createElement("footer"),m=String(r.month).split("-"),n=Number(r.rating);
+    var q=document.createElement("blockquote"),x=document.createElement("div"),ft=document.createElement("footer"),n=Number(r.rating);
     if(n>=1&&n<=5){var st=document.createElement("span");st.className="stars";st.setAttribute("role","img");st.textContent="\u2605\u2605\u2605\u2605\u2605".slice(0,n)+"\u2606\u2606\u2606\u2606\u2606".slice(n);q.appendChild(st);tell(function(){st.setAttribute("aria-label",t("$1 out of 5 stars",n))})}
-    x.textContent="\u201c"+r.text+"\u201d";q.appendChild(x);q.appendChild(ft);q.setAttribute("data-at",String(r.month));track.insertBefore(q,top);
+    x.textContent="\u201c"+r.text+"\u201d";q.appendChild(x);q.appendChild(ft);q.setAttribute("data-at",String(r.at||r.month));track.insertBefore(q,top);
     if(was&&was!==top&&was.parentNode)was.parentNode.removeChild(was);else if(was===top){top=was.nextElementSibling;was.parentNode.removeChild(was)}
-    tell(function(){ft.textContent=t("Discord vouch")+", "+when(m[0],Number(m[1]))})})(l[k]);
+    tell(function(){ft.textContent=t("Discord vouch")+", "+dated(r.at||r.month)})})(l[k]);
   newest();
 }
 function reviews(d){
   var l=d&&d.reviews;if(!l||!l.length)return;var first=track.firstElementChild;
   function stars(n){var s=document.createElement("span");s.className="stars";s.setAttribute("role","img");tell(function(){s.setAttribute("aria-label",t("$1 out of 5 stars",n))});s.textContent="★★★★★".slice(0,n)+"☆☆☆☆☆".slice(n);return s}
-  function one(r){var q=document.createElement("blockquote"),w=document.createElement("div"),f=document.createElement("footer"),m=String(r.month).split("-");
-    w.textContent="“"+r.text+"”";tell(function(){f.textContent=(r.name?r.name+", ":"")+t(r.owner?"Shop owner":"Verified buyer")+", "+when(m[0],Number(m[1]))});q.appendChild(stars(r.rating));q.appendChild(w);q.appendChild(f);q.setAttribute("data-at",String(r.month));track.insertBefore(q,first)}
+  function one(r){var q=document.createElement("blockquote"),w=document.createElement("div"),f=document.createElement("footer");
+    w.textContent="“"+r.text+"”";tell(function(){f.textContent=(r.name?r.name+", ":"")+t(r.owner?"Shop owner":"Verified buyer")+", "+dated(r.at||r.month)});q.appendChild(stars(r.rating));q.appendChild(w);q.appendChild(f);q.setAttribute("data-at",String(r.at||r.month));track.insertBefore(q,first)}
   for(var k=0;k<l.length;k++)one(l[k]);
   newest();if(!(d.count>0))return;
   var s=$("rvsum");s.appendChild(stars(Math.round(d.average)));var say=s.appendChild(document.createTextNode(""));tell(function(){say.nodeValue=" "+t("$1 out of 5, from $2 verified buyer review"+(d.count===1?"":"s"),Number(d.average).toFixed(1),d.count)});s.hidden=false;
