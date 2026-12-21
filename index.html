@@ -477,7 +477,8 @@ function month(n){return MONTHS[L][n-1]||""}
 function day(d,m){return d+(LANGS[L]==="de"?". ":LANGS[L]==="es"?" de ":" ")+month(m)}
 function when(y,m){return month(m)+(LANGS[L]==="es"?" de ":" ")+y}
 // "2026-12-21T14:06" as "21 December 2026" (owner asked, 21 Dec 2026). Only the month when that's all there is.
-function dated(x){var p=String(x).slice(0,10).split("-");return p[2]?day(Number(p[2]),Number(p[1]))+(LANGS[L]==="es"?" de ":" ")+p[0]:when(p[0],Number(p[1]))}
+function dated(x){var z=/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(x)?new Date(x+":00Z"):null;/* with the time, on the visitor's own clock */if(z&&!isNaN(z.getTime()))return day(z.getDate(),z.getMonth()+1)+(LANGS[L]==="es"?" de ":" ")+z.getFullYear()+", "+two(z.getHours())+":"+two(z.getMinutes());
+  var p=String(x).slice(0,10).split("-");return p[2]?day(Number(p[2]),Number(p[1]))+(LANGS[L]==="es"?" de ":" ")+p[0]:when(p[0],Number(p[1]))}
 // Anonymous visit counting. See tiktok-shop/source/visits.js.
 var COUNT="https://blazerboosting.goatcounter.com",SHOW_FROM=1,told={},skip=/[?&]ownertest\b/.test(location.search)||!/^((www.)?blazerboosting.store|blazerboosting.github.io)$/.test(location.hostname)||!!navigator.webdriver;
 try{if(/[?&]notme\b/.test(location.search))localStorage.setItem("notme","1");if(/[?&]countme\b/.test(location.search))localStorage.removeItem("notme");if(localStorage.getItem("notme"))skip=true}catch(e){}
@@ -1049,7 +1050,7 @@ function words(list,get,set){for(var k=0;k<list.length;k++)(function(el){var en=
 (function(){
   var html=document.querySelectorAll("h1,header p,#helper h3,.seg span,#start,.tag,#fx span,.jump a,.proof>div,main h2,[data-w],.top h2,.cat summary span,.cat summary small,.item strong,.item small,main>p:not(#rvsum):not(#mynote),.wr>p,main ol>li,.rvbox strong,.rvbox p,.rvbox .btn,main details:not(.cat) summary,main details:not(.cat) p,body>footer p,#stitle,#totalword,label span,#shopping>p.small,#done>p:not(#txn),#copy,#done>.btn.pay,#manual>p,#manual>.btn.pay,#login,#login2,#loginwhy,#logout,#loginbad,#lastshow,#after h2,#after p,#after li,#after .btn,#afterclose");
   words(html,function(el){el.links=(el.innerHTML.match(/<a [^>]*>/g)||[]);return el.innerHTML.replace(/<a [^>]*>/g,"<a>")},function(el,s){var n=0;el.innerHTML=s.replace(/<a>/g,function(){return el.links[n++]})});
-  var feet=document.querySelectorAll("#rvtrack footer");for(var k=0;k<feet.length;k++)(function(el){var a=el.parentNode.getAttribute("data-at");if(a)onlang.push(function(){el.textContent=t("Discord vouch")+", "+dated(a)})})(feet[k]);
+  var feet=document.querySelectorAll("#rvtrack footer");for(var k=0;k<feet.length;k++)(function(el){var a=el.parentNode.getAttribute("data-at");if(a)tell(function(){el.textContent=t("Discord vouch")+", "+dated(a)})})(feet[k]);
   ["aria-label","placeholder","alt"].forEach(function(a){words(document.querySelectorAll("select["+a+"],.cur["+a+"],.cur button["+a+"],#lasthide["+a+"],#rvtrack["+a+"],#rvnav button["+a+"],#code["+a+"],header img["+a+"],video["+a+"]"),function(el){return el.getAttribute(a)},function(el,s){el.setAttribute(a,s)})});
 })();
 function speak(c){L=Math.max(0,LANGS.indexOf(c));document.documentElement.lang=L?LANGS[L]:"en-GB";$("lang").value=LANGS[L];for(var k=0;k<onlang.length;k++)onlang[k]();draw()}
