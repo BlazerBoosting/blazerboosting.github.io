@@ -9,16 +9,20 @@
   }
  ],
  "ratings": {
-  "count": 354,
-  "average": 4.99,
+  "count": 355,
+  "average": 4.98,
   "stars": [
    352,
-   1,
+   2,
    0,
    0,
    1
   ],
   "latest": [
+   {
+    "rating": 4,
+    "date": "2026-12-21"
+   },
    {
     "rating": 5,
     "date": "2026-12-21"
@@ -26,10 +30,6 @@
    {
     "rating": 5,
     "date": "2026-12-20"
-   },
-   {
-    "rating": 5,
-    "date": "2026-12-19"
    },
    {
     "rating": 5,
