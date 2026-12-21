@@ -543,7 +543,7 @@ function queueLine(){liveDraw();
   var who=(on||[]).join(', ');if($("dnames").title!==who){$("dnames").title=who;$("dnames").textContent="";(on||[]).forEach(function(x){var s=document.createElement("span");s.textContent=x;$("dnames").appendChild(s)})}
   $("queue").className=(n?"busy":"")+(on&&!on.length?" away":"")+(qopened?" open":"");$("qtab").setAttribute("aria-expanded",String(qopened));
   put1("qfoot",on&&on.length?"":t("You can still order now. Staff start when they're next online."));
-  $("qskip").hidden=!n||!!basket.skipqueue||!sheet.showModal;put1("qskip",t("Go ahead of normal orders: Skip the Queue for $1",SIGN[cur]+cash(net("skipqueue"))));
+  $("qskip").hidden=!n||!!(GONE&&GONE.skipqueue)||!!basket.skipqueue||!sheet.showModal;put1("qskip",t("Go ahead of normal orders: Skip the Queue for $1",SIGN[cur]+cash(net("skipqueue"))));
 }
 function queueSoon(ms){clearTimeout(qtimer);qtimer=setTimeout(queueLive,ms)}
 var watchAt=0,watchN=0;
@@ -558,7 +558,7 @@ function liveDraw(){$("qws").hidden=$("qwatch").hidden=!watchN;if(watchN){put1("
 var pinged="",pingSay="";
 tell(liveDraw);
 var PERBEST=null;
-function perN(id){var m=/^([\d,]+) Levels$/.exec(LINKS[id].name);return m?Number(m[1].replace(/,/g,"")):0}
+function perN(id){if(GONE&&GONE[id])return 0;var m=/^([\d,.]+) Levels?$/i.exec(LINKS[id].show||LINKS[id].name);return m?Number(m[1].replace(/[,.]/g,"")):0}
 function perOf(id){var full=pence(id);return (saleEnd()&&!NO_CODE[id]?Math.round(full*(100-SALE_OFF)/100):full)/perN(id)}
 function perLine(id,sp,pr){var n=perN(id);if(!n)return;
   if(PERBEST===null){PERBEST="";var b=1e9;for(var j=0;j<rows.length;j++){var x=rows[j].getAttribute("data-id");if(perN(x)&&perOf(x)<b){b=perOf(x);PERBEST=x}}}
@@ -572,7 +572,7 @@ function queueLive(){
 function queueLoad(){try{var q=new XMLHttpRequest();q.open("GET","visits.json?q"+Math.floor(new Date().getTime()/6e4));q.onload=function(){try{var d=JSON.parse(q.responseText);if(q.status===200&&d.queue>=0&&d.at)waiting={n:Math.floor(d.queue),at:Number(d.at),staff:Array.isArray(d.staff)?d.staff.map(String):null,b:Math.floor(Number(d.boosting)||0),w:d.wait===null||d.wait===undefined?null:Number(d.wait)}}catch(e){}queueLine()};q.onerror=queueLine;q.send()}catch(e){}}
 function draw(){PERBEST=null;editNames();
   for(var k=0;k<CODES.length;k++)$(CODES[k].toLowerCase()).setAttribute("aria-pressed",cur===CODES[k]?"true":"false");
-  for(k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),q=basket[id]||0;rows[k].href=LINKS[id][cur].link;var pr=rows[k].querySelector(".price"),full=pence(id),sp=saleEnd()&&!NO_CODE[id]?Math.round(full*(100-SALE_OFF)/100):full;pr.textContent="";if(sp<full){var was=document.createElement("s");was.textContent=SIGN[cur]+cash(full);pr.appendChild(was)}pr.appendChild(document.createTextNode(SIGN[cur]+cash(sp)));perLine(id,sp,pr);
+  for(k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),q=basket[id]||0;rows[k].href=LINKS[id][cur].link;rows[k].style.display=GONE&&GONE[id]?"none":"";var pr=rows[k].querySelector(".price"),full=pence(id),sp=saleEnd()&&!NO_CODE[id]?Math.round(full*(100-SALE_OFF)/100):full;pr.textContent="";if(sp<full){var was=document.createElement("s");was.textContent=SIGN[cur]+cash(full);pr.appendChild(was)}pr.appendChild(document.createTextNode(SIGN[cur]+cash(sp)));perLine(id,sp,pr);
     rows[k].className=q?"item on":"item";rows[k].querySelector(".go").textContent=q?(q>1?t("Added ×$1",q):t("Added")):t("Add")}
   var end=saleEnd(),last=new Date(end-1);$("sale").hidden=!end;if(end)$("saletext").textContent=t("Double XP sale: 20% off everything except 80 Levels. Ends 11:59pm UK time on $1.",day(last.getUTCDate(),last.getUTCMonth()+1));
   var soon=saleSoon();$("soon").hidden=!soon;clockTo=end||soon;if(end){$("saleword").textContent=t("Ends in");$("saletime").textContent=left(end)}if(soon){$("soonword").textContent=t(soon===NYDAY?"New Year countdown":"Double XP sale starts in");$("soontime").textContent=left(soon);$("soonrule").textContent=(soon===NYDAY?t("Double XP sale starts at midnight UK time")+": ":"")+t("20% off everything except 80 Levels")}var nyt=new Date().getTime();$("ny").hidden=nyt<NYDAY||nyt>=NYOVER;$("ny").textContent=t("Happy New Year 2027!");
@@ -592,11 +592,11 @@ function fill(){
   for(k=0;k<s.ids.length;k++){var id=s.ids[k],x=LINKS[id],row=document.createElement("div"),info=document.createElement("div"),n=document.createElement("strong"),p=document.createElement("small"),q=document.createElement("output");
     row.className="line";n.textContent=x.show||t(x.name);p.textContent=net(id)<pence(id)?t("$1 each (was $2)",SIGN[cur]+cash(net(id)),SIGN[cur]+x[cur].price):t("$1 each",SIGN[cur]+cash(net(id)));q.textContent=basket[id];info.appendChild(n);info.appendChild(p);row.appendChild(info);
     row.appendChild(button("−",t("Remove one $1",t(x.name)),change(id,-1)));row.appendChild(q);row.appendChild(button("+",t("Add one more $1",t(x.name)),change(id,1)));box.appendChild(row);
-    if(x.pc)pc=true;if(x.eta)notes.push(t("$1: PlayStation and Xbox only. Takes about $2 once the farm starts, using an automated process. There are no extra progression rewards after Prestige 20.",t(x.name),t(x.eta)))}
+    if(x.pc)pc=true;if(x.eta)notes.push(t("$1: PlayStation and Xbox only. Takes about $2 once the farm starts, using an automated process. There are no extra progression rewards after Prestige 20.",x.show||t(x.name),t(x.eta)))}
   if(pc)notes.push(t("Your basket has something for PC players only."));
   if(s.ids.length===1&&basket.friend)notes.push(t("Add a Friend is an extra. Buy it alongside a boost."));
   if(s.ids.length===1&&basket.skipqueue)notes.push(t("Skip the Queue works with a boost in the same basket, or with an order you already have waiting."));
-  $("extra").hidden=!!basket.friend||noFriend();$("extra").textContent=t("+ Add a Friend for $1",SIGN[cur]+cash(net("friend")));
+  $("extra").hidden=!!basket.friend||noFriend()||!!GONE.friend;$("extra").textContent=t("+ Add a Friend for $1",SIGN[cur]+cash(net("friend")));
   $("snote").textContent=notes.join(" ");shown=s.total;$("sprice").textContent=SIGN[cur]+cash(s.total);$("was").textContent=s.full>s.total?SIGN[cur]+cash(s.full):"";$("msg").textContent="";codeNote(s);ready();
 }
 function codeNote(s){var c=live(code)?code:"";$("memhint").hidden=!!c||!!me;$("apply").textContent=t(c?"Remove":"Apply");$("code").readOnly=!!c;$("code").value=c;
@@ -621,7 +621,7 @@ function sdk(cb){
 }
 function checkout(s){
   var mine=drawn,c=cur,items=[],codes=[],k,used=s.full>s.total&&codeWins()?code:"",sale=s.full>s.total&&!used;
-  for(k=0;k<s.ids.length;k++){var id=s.ids[k];items.push({name:LINKS[id].name.slice(0,127),sku:id,quantity:String(basket[id]),unit_amount:{currency_code:c,value:cash(net(id))}});codes.push(id+"x"+basket[id])}
+  for(k=0;k<s.ids.length;k++){var id=s.ids[k];items.push({name:(LINKS[id].show||LINKS[id].name).slice(0,127),sku:id,quantity:String(basket[id]),unit_amount:{currency_code:c,value:cash(net(id))}});codes.push(id+"x"+basket[id])}
   pay.textContent=t("Loading payment options…");pay.setAttribute("aria-disabled","true");
   sdk(function(pp){
     if(mine!==drawn)return;
@@ -694,36 +694,43 @@ function mineCard(p){var a=document.createElement("a"),nm=document.createElement
 function mineSection(cat){var d=document.querySelector('details.cat[id="'+cat+'"]');if(d)return d;/* not $(): the level helper's note is also id "pconly" */d=document.createElement("details");d.id=cat;d.className="cat";var s=document.createElement("summary"),sp=document.createElement("span");sp.textContent=t("More");s.appendChild(sp);d.appendChild(s);var ex=$("extras");ex.parentNode.insertBefore(d,ex.nextSibling);return d}
 // The owner's changes to the store's own products (edits, from the helper): new prices, name, short line, gift option.
 // ORIG is each card as built, read before the language picker runs. A changed price drops the fixed PayPal link (basket only).
-var ORIG={},EDITS={},TOUCHED={},NOGIFT={},NOFRIEND={};
+// Deleted store products (owner asked, 21 Dec 2026): each is an "off" entry "c_gone_<id>" in the same list, so it can be brought back.
+var ORIG={},EDITS={},TOUCHED={},NOGIFT={},NOFRIEND={},GONE={},TOMBS=[];
 function origGrab(){for(var k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),st=rows[k].querySelector("strong"),sm=rows[k].querySelector("small");if(!LINKS[id]||id==="ownertest"||rows[k].getAttribute("data-mine"))continue;
-  ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
+  rows[k]._o={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:""};ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
 // Scheduled price rises: the same as commands/price-rises.js (owner chose 19 Dec 2026). Every product up 15% from
-// 5 Jan 2027 00:00 UK. New price = pence × (100 + pct) / 100, rounded. The owner's own change (Manage products) wins.
+// 5 Jan 2027 00:00 UK. New price = pence × (100 + pct) / 100, rounded. The owner's own price (Manage products) wins; a new name alone doesn't stop the rise.
 var RISES=[{at:Date.UTC(2027,0,5),pct:15}],EDITRAW={};
 function riseTo(price,pct){return (Math.round(Math.round(Number(price)*100)*(100+pct)/100)/100).toFixed(2)}
 function risen(edits){var out={},k,r,now=new Date().getTime();for(k in edits)out[k]=edits[k];
-  for(r=0;r<RISES.length;r++)if(now>=RISES[r].at)for(k in ORIG)if(!out[k])out[k]={name:"",desc:"",GBP:riseTo(ORIG[k].GBP,RISES[r].pct),USD:riseTo(ORIG[k].USD,RISES[r].pct),EUR:riseTo(ORIG[k].EUR,RISES[r].pct),rise:true};
+  for(r=0;r<RISES.length;r++)if(now>=RISES[r].at)for(k in ORIG){var h=edits[k]||{name:"",desc:""},o=ORIG[k];if(edits[k]&&!(Number(h.GBP)===Number(o.GBP)&&Number(h.USD)===Number(o.USD)&&Number(h.EUR)===Number(o.EUR)))continue;out[k]={name:h.name,desc:h.desc,nogift:h.nogift,nofriend:h.nofriend,GBP:riseTo(o.GBP,RISES[r].pct),USD:riseTo(o.USD,RISES[r].pct),EUR:riseTo(o.EUR,RISES[r].pct),rise:true}}
   return out}
 // A page left open over the switch-over moves to the new prices on time.
 (function(){var now=new Date().getTime();for(var r=0;r<RISES.length;r++){var wait=RISES[r].at-now;if(wait>0&&wait<864e5)setTimeout(function(){editApply(EDITRAW);if(typeof fill==="function"&&sheet.open)fill();draw()},wait+1000)}})();
 function editApply(raw){EDITRAW=raw||{};var edits=risen(EDITRAW),id,c,o,e;NOGIFT={};NOFRIEND={};
   for(id in ORIG){o=ORIG[id];e=edits[id];if(!LINKS[id])continue;
-    for(c in {GBP:1,USD:1,EUR:1}){LINKS[id][c].price=e?e[c]:o[c];LINKS[id][c].link=e&&Number(e[c])!==Number(o[c])?"#":o.link[c]}
+    for(c in {GBP:1,USD:1,EUR:1}){LINKS[id][c].price=e?e[c]:o[c];LINKS[id][c].link=e&&(Number(e[c])!==Number(o[c])||e.name)?"#":o.link[c]}
     if(e&&e.name)LINKS[id].show=e.name;else delete LINKS[id].show;if(e&&e.nogift)NOGIFT[id]=1;if(e&&e.nofriend)NOFRIEND[id]=1}
   EDITS=edits;editNames()}
-function editNames(){for(var id in ORIG){var r=document.querySelector('.item[data-id="'+id+'"]:not([data-mine])'),e=EDITS[id];if(!r||!(e||TOUCHED[id]))continue;var st=r.querySelector("strong"),sm=r.querySelector("small");
-  st.textContent=e&&e.name?e.name:t(ORIG[id].name);if(sm)sm.textContent=e&&e.desc?e.desc:t(ORIG[id].desc);if(e)TOUCHED[id]=1}}
+// Four products have two cards (the big ones at the top and the list), so change every card.
+function editNames(){for(var id in ORIG){var e=EDITS[id];if(!(e||TOUCHED[id]))continue;var all=document.querySelectorAll('.item[data-id="'+id+'"]:not([data-mine])');
+  for(var n=0;n<all.length;n++){var r=all[n],o=r._o||ORIG[id],st=r.querySelector("strong"),sm=r.querySelector("small:not(.per)");if(st)st.textContent=e&&e.name?e.name:t(o.name);if(sm)sm.textContent=e&&e.desc?e.desc:t(o.desc)}
+  if(e)TOUCHED[id]=1}}
 function noGift(){for(var id in basket)if(NOGIFT&&NOGIFT[id])return true;return false}
 function noFriend(){for(var id in basket)if(NOFRIEND&&NOFRIEND[id])return true;return false} // hides the "+ Add a Friend" offer in the basket
-function mineShow(list,edits){
+function mineShow(all,edits){
+  var list=[],g;GONE={};TOMBS=[];ONAME=null;for(g=0;g<all.length;g++){if(/^c_gone_/.test(all[g].id)){TOMBS.push(all[g]);GONE[all[g].id.slice(7)]=1}else list.push(all[g])}
   var k,olds=document.querySelectorAll(".item[data-mine]");for(k=0;k<olds.length;k++)olds[k].parentNode.removeChild(olds[k]);
   editApply(edits||{});
   for(k=0;k<MINE.length;k++){delete LINKS[MINE[k].id];delete NO_CODE[MINE[k].id]}
   var more=document.querySelector('details.cat[id="more"]');MINE=list;if(more&&!list.some(function(p){return p.cat==="more"&&!p.off}))more.parentNode.removeChild(more);
   for(k=0;k<list.length;k++){var p=list[k];if(p.off)continue;LINKS[p.id]={name:p.name,GBP:{price:p.GBP,link:"#"},USD:{price:p.USD,link:"#"},EUR:{price:p.EUR,link:"#"},pc:p.pc};if(!p.deal)NO_CODE[p.id]=1;if(p.nogift)NOGIFT[p.id]=1;if(p.nofriend)NOFRIEND[p.id]=1;mineSection(p.cat).appendChild(mineCard(p))}
   try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(/^c_/.test(o)&&LINKS[o]&&!basket[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
-  for(var b in basket)if(!LINKS[b])delete basket[b];
-  rows=document.querySelectorAll(".item");draw();bossDraw()}
+  for(var b in basket)if(!LINKS[b]||GONE[b])delete basket[b];
+  rows=document.querySelectorAll(".item");draw();bossDraw();
+  // a section with nothing left in it is hidden
+  var cats=document.querySelectorAll("details.cat");for(k=0;k<cats.length;k++){var its=cats[k].querySelectorAll(".item"),seen=!its.length;for(g=0;g<its.length;g++)if(its[g].style.display!=="none")seen=true;cats[k].style.display=seen?"":"none"}
+  if(sheet.open&&!busy&&!$("shopping").hidden){if(sum().count)fill();else sheet.close()}}
 function mineLoad(){if(!sheet.showModal||!window.fetch)return;fetch(API+"/products").then(function(r){return r.json()}).then(function(d){if(d&&Array.isArray(d.products))mineShow(d.products,d.edits)}).then(null,function(){})}
 // The owners' panel: add, change, hide and bring back products. Saving sends the whole list; the helper checks it.
 function bossDraw(){var on=!!me&&BOSSES.indexOf(me.id)>=0&&!!sheet.showModal,b=$("bossbtn");
@@ -731,7 +738,10 @@ function bossDraw(){var on=!!me&&BOSSES.indexOf(me.id)>=0&&!!sheet.showModal,b=$
   if(!b){b=document.createElement("button");b.id="bossbtn";b.type="button";b.textContent="⚙️ Manage products (owner only)";b.style.cssText="display:block;margin:0 auto 16px;padding:10px 18px;border-radius:999px;border:1px solid #c77dff;background:#2a1640;color:#fff;font:inherit;cursor:pointer";b.onclick=bossOpen;var top=document.querySelector("details.cat");top.parentNode.insertBefore(b,top)}
   b.hidden=false}
 function bossEl(tag,css,text){var e=document.createElement(tag);if(css)e.style.cssText=css;if(text!==undefined)e.textContent=text;return e}
-var bossEdit="";
+var bossEdit="",bossScroll=0;
+// Delete asks once more before it does anything
+function bossDel(name,go){var b=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#6b1f2e;color:#fff;cursor:pointer","Delete"),sure=0;b.type="button";b.setAttribute("aria-label","Delete "+name);
+  b.onclick=function(){if(sure){clearTimeout(sure);b.disabled=true;return go()}b.textContent="Sure?";b.style.background="#d1304f";sure=setTimeout(function(){sure=0;b.textContent="Delete";b.style.background="#6b1f2e"},4000)};return b}
 function bossOpen(){var d=$("boss");
   if(!d){d=document.createElement("dialog");d.id="boss";d.style.cssText="max-width:520px;width:92vw;border:1px solid #c77dff;border-radius:18px;background:#160d22;color:#fff;padding:20px";document.body.appendChild(d)}
   bossFill();d.showModal()}
@@ -743,18 +753,23 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     r.appendChild(bossEl("span","flex:1",p.name+" · £"+p.GBP+" · "+(CATNAMES[p.cat]||p.cat)+(p.off?" (hidden)":"")));
     var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=p.id;bossFill()};r.appendChild(e);
     var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(p.off?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",p.off?"Show":"Hide");h.type="button";h.onclick=function(){bossSave(MINE.map(function(x){return x.id===p.id?bossCopy(x,{off:!p.off}):x}))};r.appendChild(h);
+    r.appendChild(bossDel(p.name,function(){if(bossEdit===p.id)bossEdit="";bossSave(MINE.filter(function(x){return x.id!==p.id}),null,bossEdit)}));
     list.appendChild(r)})(MINE[k]);
-  d.appendChild(list);
-  // The store's own products: pick one to change its name, short line, prices or gift option.
+  d.appendChild(bossEl("h4","margin:14px 0 6px","Products you added"));d.appendChild(list);
+  // The store's own products: change the title, short line, prices or gift option, or delete one (it can be brought back).
   var stock=!!bossEdit&&!/^c_/.test(bossEdit)&&!!ORIG[bossEdit];
   d.appendChild(bossEl("h4","margin:14px 0 6px","Store products"));
-  var pr=bossEl("div","display:flex;gap:8px;align-items:center;margin-bottom:12px"),pick=bossEl("select",inp+";margin:0;flex:1");pick.id="bstock";
-  for(var sid in ORIG){var op=bossEl("option","",ORIG[sid].name+" · £"+(EDITS[sid]?EDITS[sid].GBP:ORIG[sid].GBP)+(EDITS[sid]?" (changed)":""));op.value=sid;pick.appendChild(op)}if(stock)pick.value=bossEdit;
-  var eb=bossEl("button","padding:9px 14px;border-radius:10px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");eb.type="button";eb.onclick=function(){bossEdit=pick.value;bossFill()};
-  pr.appendChild(pick);pr.appendChild(eb);d.appendChild(pr);
+  var pr=bossEl("div","max-height:300px;overflow:auto;margin-bottom:12px;padding:0 10px;border:1px solid #2a1a3d;border-radius:12px");pr.id="bstock";
+  for(var sid in ORIG)(function(id){var gone=!!GONE[id],now=EDITS[id]&&EDITS[id].name||ORIG[id].name,r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d");
+    r.appendChild(bossEl("span","flex:1"+(gone?";opacity:.5":""),now+" · £"+(EDITS[id]?EDITS[id].GBP:ORIG[id].GBP)+(gone?" (deleted)":EDITRAW[id]?" (changed)":"")));
+    if(gone){var u=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#1f6b3a;color:#fff;cursor:pointer","Bring back");u.type="button";u.onclick=function(){TOMBS=TOMBS.filter(function(x){return x.id!=="c_gone_"+id});bossSave(MINE,null,bossEdit)};r.appendChild(u)}
+    else{var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=id;bossFill();$("bname").focus()};r.appendChild(e);
+      r.appendChild(bossDel(now,function(){var o=ORIG[id];if(bossEdit===id)bossEdit="";TOMBS=TOMBS.concat({id:"c_gone_"+id,name:o.name.slice(0,60),desc:"",cat:"more",GBP:o.GBP,USD:o.USD,EUR:o.EUR,off:true});bossSave(MINE,null,bossEdit)}))}
+    pr.appendChild(r)})(sid);
+  d.appendChild(pr);pr.scrollTop=bossScroll;pr.onscroll=function(){bossScroll=pr.scrollTop};
   if(stock){var o0=ORIG[bossEdit],e0=EDITS[bossEdit]||{};
-    d.appendChild(bossEl("h4","margin:6px 0 8px","Change "+o0.name));
-    field("Name (leave empty to keep \""+o0.name+"\")","bname",e0.name).maxLength=60;
+    d.appendChild(bossEl("h4","margin:6px 0 8px","Change "+(e0.name||o0.name)));
+    field("Title"+(e0.name?" (was \""+o0.name+"\")":""),"bname",e0.name||o0.name).maxLength=60;
     field("Short line (leave empty to keep the original)","bdesc",e0.desc).maxLength=90;
     field("Price in £ (was £"+o0.GBP+")","bgbp",e0.GBP||o0.GBP,"number").step="0.01";
     field("Price in $ (was $"+o0.USD+")","busd",e0.USD||o0.USD,"number").step="0.01";
@@ -764,13 +779,13 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     var m0=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");m0.id="bmsg";d.appendChild(m0);
     var r0=bossEl("div","display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap");
     var c0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Close");c0.type="button";c0.onclick=function(){bossEdit="";d.close()};r0.appendChild(c0);
-    if(EDITS[bossEdit]){var b0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Back to original");b0.type="button";b0.onclick=function(){var next=bossCopy(EDITRAW,{});delete next[bossEdit];bossSave(MINE,next)};r0.appendChild(b0)}
+    if(EDITRAW[bossEdit]){var b0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Back to original");b0.type="button";b0.onclick=function(){var next=bossCopy(EDITRAW,{});delete next[bossEdit];bossSave(MINE,next)};r0.appendChild(b0)}
     var s0=bossEl("button","padding:9px 16px;border-radius:10px;border:0;background:#9b4dff;color:#fff;cursor:pointer;font-weight:600","Save changes");s0.type="button";s0.onclick=bossStock;r0.appendChild(s0);
     d.appendChild(r0);return}
   var was=null;for(k=0;k<MINE.length;k++)if(MINE[k].id===bossEdit)was=MINE[k];if(!was)bossEdit="";
   d.appendChild(bossEl("h4","margin:6px 0 8px",was?"Change "+was.name:"Add a product"));
   function field(label,id,val,type){d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85",label));var i=bossEl("input",inp);i.id=id;i.type=type||"text";if(val!==undefined&&val!==null)i.value=val;d.appendChild(i);return i}
-  field("Name (shown on the card and the order)","bname",was&&was.name).maxLength=60;
+  field("Title (shown on the card and the order)","bname",was&&was.name).maxLength=60;
   field("Short line under the name (optional)","bdesc",was&&was.desc).maxLength=90;
   d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85","Section"));var sel=bossEl("select",inp);sel.id="bcat";for(var c in CATNAMES){var o=bossEl("option","",CATNAMES[c]);o.value=c;sel.appendChild(o)}sel.value=was?was.cat:"more";d.appendChild(sel);
   var gb=field("Price in £","bgbp",was&&was.GBP,"number");gb.step="0.01";gb.min="0.01";
@@ -790,22 +805,30 @@ function bossAdd(){var name=$("bname").value.replace(/\s+/g," ").trim(),g=Number
   var p={id:id,name:name,desc:$("bdesc").value.replace(/\s+/g," ").trim(),cat:$("bcat").value,GBP:g,USD:u,EUR:e,pc:$("bpc").checked,deal:$("bdeal").checked,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked,off:false},had=false;
   var next=MINE.map(function(x){if(x.id===id){had=true;return bossCopy(x,p)}return x});if(!had)next.push(p);bossSave(next)}
 function bossStock(){var o=ORIG[bossEdit],name=$("bname").value.replace(/\s+/g," ").trim(),desc=$("bdesc").value.replace(/\s+/g," ").trim(),g=Number($("bgbp").value),u=Number($("busd").value),e=Number($("beur").value);
+  if(name===o.name)name="";
   if(name&&name.length<2)return $("bmsg").textContent="Make the name at least 2 letters, or leave it empty.";
   if(!(g>=0.01&&g<=5000&&u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Put prices between 0.01 and 5000.";
   var next=bossCopy(EDITRAW,{}),same=!name&&!desc&&$("bgift").checked&&$("bfriend").checked&&g===Number(o.GBP)&&u===Number(o.USD)&&e===Number(o.EUR);
   if(same)delete next[bossEdit];else next[bossEdit]={name:name,desc:desc,GBP:g,USD:u,EUR:e,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked};
   var keep=bossEdit;bossSave(MINE,next,keep)}
 function bossSave(list,edits,keep){if($("bmsg"))$("bmsg").textContent="Saving…";
-  ask("/products",{products:list,edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent="Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again."})}
+  ask("/products",{products:list.concat(TOMBS),edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent="Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again.";mineLoad()})}
 origGrab();editApply({});draw();mineLoad();
 // Shortcuts open the section before the page jumps to it
 var jump=document.querySelectorAll(".jump a");for(i=0;i<jump.length;i++)jump[i].onclick=function(){var d=$(this.getAttribute("href").slice(1));if(d)d.open=true};
 // Level helper: the cheapest mix of level boosts that reaches the level they want
 var PACKS={"lvl80":80,"lvl100":150,"lvl200":300,"lvl400":500,"lvl800":1000,"lvl2000":2500,"lvl5000":5000},CASH={"money100k":1,"money1m":10,"money5m":50,"money10m":100,"money25m":250,"money50m":500,"money100m":1000,"money500m":5000,"money999m":9990},plan=null;
+// Products the owner deleted or renamed (21 Dec 2026). offer() is the price the helpers use: a deleted product, or one renamed to a
+// different amount, costs NOPE so it's never picked. A level boost renamed to "400 Levels" counts as 400 levels.
+var NOPE=1e9;
+function digits(s){return String(s).replace(/\D/g,"")}
+function resized(id){var x=LINKS[id];return !!x&&!!x.show&&digits(x.show)!==digits(x.name)}
+function offer(id){return GONE[id]||id!=="pcmax"&&!has(PACKS,id)&&resized(id)?NOPE:net(id)}
+function packs10(){var o={},id;for(id in PACKS){if(GONE[id])continue;var n=PACKS[id];if(resized(id)){n=Math.floor(perN(id)/10)*10;if(!n)continue}o[id]=n}return o}
 // packs and unit: money uses CASH in steps of 1, levels use PACKS in steps of 10
 function cheapest(need,packs,unit){
-  packs=packs||PACKS;unit=unit||10;var best=[{p:0,n:0,l:0}],top=Math.ceil(need/unit),u,id;
-  for(u=1;u<=top;u++){for(id in packs){var b=best[Math.max(0,u-packs[id]/unit)],p=b.p+net(id),n=b.n+1,l=b.l+packs[id],w=best[u];
+  packs=packs||packs10();unit=unit||10;for(var any in packs)break;if(!any)return {mix:{},total:NOPE,full:0,levels:0};var best=[{p:0,n:0,l:0}],top=Math.ceil(need/unit),u,id;
+  for(u=1;u<=top;u++){for(id in packs){var b=best[Math.max(0,u-packs[id]/unit)],p=b.p+offer(id),n=b.n+1,l=b.l+packs[id],w=best[u];
     if(!w||p<w.p||p===w.p&&(n<w.n||n===w.n&&l>w.l))best[u]={p:p,n:n,l:l,id:id,from:b}}}
   var mix={},x=best[top],full=0;for(;x.id;x=x.from){mix[x.id]=(mix[x.id]||0)+1;full+=pence(x.id)}
   return {mix:mix,total:best[top].p,full:full,levels:best[top].l};
@@ -814,19 +837,19 @@ var TOP={"pc":{"lvl":9999,"pre":3999},"con":{"lvl":5000,"pre":20}},mode="lvl",pl
 // Cheapest way up the Prestige ranks: the best mix of 20s, 10s and 5s, or PC Max on PC
 function climb(now,goal){
   var need=goal-now,best=null,n,b,c,up,cost;
-  for(n=Math.floor(need/20);n<=Math.ceil(need/20);n++)for(b=0;b<2;b++)for(c=0;c<2;c++){up=n*20+b*10+c*5;cost=n*net("prestige20")+b*net("prestige10")+c*net("prestige5");
+  for(n=Math.floor(need/20);n<=Math.ceil(need/20);n++)for(b=0;b<2;b++)for(c=0;c<2;c++){up=n*20+b*10+c*5;cost=n*offer("prestige20")+b*offer("prestige10")+c*offer("prestige5");
     if(up>=need&&(!best||cost<best.total||cost===best.total&&up>best.up))best={total:cost,up:up,n:n,end:Math.min(now+up,TOP[plays].pre),mix:{prestige20:n,prestige10:b,prestige5:c}}}
-  if(plays==="pc"&&(best.n>MAX||net("pcmax")<=best.total))best={total:net("pcmax"),end:TOP.pc.pre,mix:{pcmax:1}};
+  if(plays==="pc"&&(best.n>MAX||offer("pcmax")<=best.total))best={total:offer("pcmax"),end:TOP.pc.pre,mix:{pcmax:1}};
   return best;
 }
 // On PC, PC Max takes over as soon as it costs no more than the level boosts
 function levelUp(now,goal){
   var p=cheapest(goal-now);p.end=Math.min(now+p.levels,TOP[plays||"pc"].lvl);
-  if(plays==="pc"&&net("pcmax")<=p.total)p={total:net("pcmax"),mix:{pcmax:1}};
+  if(plays==="pc"&&offer("pcmax")<=p.total)p={total:offer("pcmax"),mix:{pcmax:1}};
   return p;
 }
 function maxed(){return t("Cheapest way: $1. That takes you to level $2 and Prestige $3, with max money.",listed(plan.mix),TOP.pc.lvl,TOP.pc.pre)}
-function listed(mix){var a=[];for(var k in LINKS)if(mix[k])a.push((mix[k]>1?mix[k]+" × ":"")+t(LINKS[k].name));return a.join(" + ")}
+function listed(mix){var a=[];for(var k in LINKS)if(mix[k])a.push((mix[k]>1?mix[k]+" × ":"")+(LINKS[k].show||t(LINKS[k].name)));return a.join(" + ")}
 function press(id,on){$(id).setAttribute("aria-pressed",on?"true":"false")}
 function advisePrestige(){
   var a=$("prnow").value.replace(/\D/g,""),b=$("prgoal").value.replace(/\D/g,""),say="";
@@ -859,12 +882,13 @@ function advise(){
   if(rich)say=adviseMoney();else if(pre)say=advisePrestige();
   else if(a!==""&&b!==""){a=Number(a);b=Number(b);
     if(b<=a)say=b>=100||String(b).length>=String(a).length?t("Pick a level higher than the one you're on now."):"";
-    else if(!plays&&(b>TOP.con.lvl||cheapest(b-a).total>=net("pcmax")))say=t("Choose what you play on and we'll work it out.");
+    else if(!plays&&(b>TOP.con.lvl||cheapest(b-a).total>=offer("pcmax")))say=t("Choose what you play on and we'll work it out.");
     else if(b>TOP[plays||"con"].lvl)say=t(plays==="pc"?"On PC we go up to level $1.":"On PlayStation and Xbox we go up to level $1.",TOP[plays].lvl);
     else{plan=levelUp(a,b);say=plan.mix.pcmax?maxed():t("Cheapest way: $1. That takes you to level $2.",listed(plan.mix),plan.end)}}
+  if(plan&&plan.total>=NOPE){plan=null;say=""} // what they need was deleted
   if($("lvsay").textContent!==say)$("lvsay").textContent=say;
   $("lvadd").hidden=!plan;if(plan)$("lvadd").textContent=t("Add to basket for $1",SIGN[cur]+cash(plan.total));
-  var alt=rich&&plan&&net("pcmax")<plan.total;$("altsay").hidden=$("altadd").hidden=!alt;
+  var alt=rich&&plan&&offer("pcmax")<plan.total;$("altsay").hidden=$("altadd").hidden=!alt;
   if(alt){$("altsay").textContent=t("PC Max costs less and comes with max money, but it also takes you to level $1 and Prestige $2.",TOP.pc.lvl,TOP.pc.pre);$("altadd").textContent=t("Add PC Max instead for $1",SIGN[cur]+cash(net("pcmax")))}
 }
 $("lvnow").oninput=$("lvgoal").oninput=$("prnow").oninput=$("prgoal").oninput=$("cashgoal").oninput=advise;
@@ -935,10 +959,11 @@ $("osend").onclick=function(){
 // "Ghost Hunter: 500 Levels, 1 Event Board"). null when any part can't be matched, such as a picked level range or an owner test.
 var ONAME=null;
 function again(p){
-  if(!p)return null;if(!ONAME){ONAME={};for(var id in LINKS)if(has(LINKS,id)){var nm=LINKS[id].name;ONAME[nm.toLowerCase()]=id;if(nm.indexOf(":")>0)ONAME[nm.split(":")[0].toLowerCase()+":"]=id}ONAME["ghost hunter:"]=ONAME["plus:"];ONAME["hunter:"]=ONAME["pro:"]}
+  if(!p)return null;if(!ONAME){ONAME={};for(var id in LINKS)if(has(LINKS,id)){var nm=LINKS[id].name;ONAME[nm.toLowerCase()]=id;if(nm.indexOf(":")>0)ONAME[nm.split(":")[0].toLowerCase()+":"]=id}for(id in LINKS)if(LINKS[id].show){if(resized(id))delete ONAME[LINKS[id].name.toLowerCase()]}for(id in LINKS)if(LINKS[id].show)ONAME[LINKS[id].show.toLowerCase()]=id;ONAME["ghost hunter:"]=ONAME["plus:"];ONAME["hunter:"]=ONAME["pro:"]}
   var parts=String(p).split(", "),ids=[],inpack=false;
   for(var k=0;k<parts.length;k++){var x=parts[k].trim().toLowerCase(),pre=x.indexOf(":")>0?x.split(":")[0]+":":"";
     if(has(ONAME,x)){ids.push(ONAME[x]);inpack=false}else if(pre&&has(ONAME,pre)&&ONAME[pre]){ids.push(ONAME[pre]);inpack=true}else if(!inpack)return null}
+  for(k=0;k<ids.length;k++)if(!LINKS[ids[k]]||GONE[ids[k]])return null; // deleted since
   return ids.length?ids:null;
 }
 function openOrders(){
