@@ -717,7 +717,8 @@ function origGrab(){for(var k=0;k<rows.length;k++){var id=rows[k].getAttribute("
 // Scheduled price rises: the same as commands/price-rises.js (owner chose 19 Dec 2026). Every product up 15% from
 // 5 Jan 2027 00:00 UK. New price = pence × (100 + pct) / 100, rounded. The owner's own price (Manage products) wins; a new name alone doesn't stop the rise.
 // 22 Dec 2026: 80 Levels, 5,000 Levels and the bundles were already matched to the owner's new level prices, so they stay out (skip).
-var RISES=[{at:Date.UTC(2027,0,5),pct:15,skip:{lvl80:1,lvl5000:1,starter:1,ghosthunter:1,hunter:1,elite:1,mega:1,maxhunter:1}}],EDITRAW={};
+// CANCELLED by the owner on 22 Dec 2026. A new one looks like {at:Date.UTC(2027,0,5),pct:15,skip:{lvl80:1}}.
+var RISES=[],EDITRAW={};
 // Hidden from the start (owner chose, 22 Dec 2026) until an owner presses Show or changes it. Same list in commands/shop-sync.js.
 var HIDE0=["lvl5000"];
 function riseTo(price,pct){return (Math.round(Math.round(Number(price)*100)*(100+pct)/100)/100).toFixed(2)}
