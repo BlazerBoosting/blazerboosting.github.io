@@ -706,6 +706,7 @@ function mineSection(cat){var d=document.querySelector('details.cat[id="'+cat+'"
 // The owner's changes to the store's own products (edits, from the helper): new prices, name, short line, gift option.
 // ORIG is each card as built, read before the language picker runs. A changed price drops the fixed PayPal link (basket only).
 // Deleted store products (owner asked, 21 Dec 2026): each is an "off" entry "c_gone_<id>" in the same list, so it can be brought back.
+// Hidden ones (owner asked, 22 Dec 2026) are the same entry with desc "hidden"; only the panel shows them differently.
 var ORIG={},EDITS={},TOUCHED={},NOGIFT={},NOFRIEND={},GONE={},TOMBS=[];
 function origGrab(){for(var k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),st=rows[k].querySelector("strong"),sm=rows[k].querySelector("small");if(!LINKS[id]||id==="ownertest"||rows[k].getAttribute("data-mine"))continue;
   rows[k]._o={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:""};ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
@@ -735,7 +736,7 @@ function counts(){var cats=document.querySelectorAll("details.cat");for(var k=0;
   if(!sm)sm=cats[k].querySelector("summary").appendChild(document.createElement("small"));
   sm.textContent=n===1?t("1 option"):t(n+" options");cats[k].style.display=n?"":"none"}}
 function mineShow(all,edits){
-  var list=[],g;GONE={};TOMBS=[];ONAME=null;for(g=0;g<all.length;g++){if(/^c_gone_/.test(all[g].id)){TOMBS.push(all[g]);GONE[all[g].id.slice(7)]=1}else list.push(all[g])}
+  var list=[],g;GONE={};TOMBS=[];ONAME=null;for(g=0;g<all.length;g++){if(/^c_gone_/.test(all[g].id)){TOMBS.push(all[g]);GONE[all[g].id.slice(7)]=all[g].desc==="hidden"?"hidden":1}else list.push(all[g])}
   var k,olds=document.querySelectorAll(".item[data-mine]");for(k=0;k<olds.length;k++)olds[k].parentNode.removeChild(olds[k]);
   editApply(edits||{});
   for(k=0;k<MINE.length;k++){delete LINKS[MINE[k].id];delete NO_CODE[MINE[k].id]}
@@ -770,15 +771,17 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     r.appendChild(bossDel(p.name,function(){if(bossEdit===p.id)bossEdit="";bossSave(MINE.filter(function(x){return x.id!==p.id}),null,bossEdit)}));
     list.appendChild(r)})(MINE[k]);
   d.appendChild(bossEl("h4","margin:14px 0 6px","Products you added"));d.appendChild(list);
-  // The store's own products: change the title, short line, prices or gift option, or delete one (it can be brought back).
+  // The store's own products: change the title, short line, prices or gift option, hide one, or delete one (it can be brought back).
   var stock=!!bossEdit&&!/^c_/.test(bossEdit)&&!!ORIG[bossEdit];
   d.appendChild(bossEl("h4","margin:14px 0 6px","Store products"));
   var pr=bossEl("div","max-height:300px;overflow:auto;margin-bottom:12px;padding:0 10px;border:1px solid #2a1a3d;border-radius:12px");pr.id="bstock";
-  for(var sid in ORIG)(function(id){var gone=!!GONE[id],now=EDITS[id]&&EDITS[id].name||ORIG[id].name,r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d");
-    r.appendChild(bossEl("span","flex:1"+(gone?";opacity:.5":""),now+" · £"+(EDITS[id]?EDITS[id].GBP:ORIG[id].GBP)+(gone?" (deleted)":EDITRAW[id]?" (changed)":"")));
-    if(gone){var u=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#1f6b3a;color:#fff;cursor:pointer","Bring back");u.type="button";u.onclick=function(){TOMBS=TOMBS.filter(function(x){return x.id!=="c_gone_"+id});bossSave(MINE,null,bossEdit)};r.appendChild(u)}
+  for(var sid in ORIG)(function(id){var gone=!!GONE[id],hid=GONE[id]==="hidden",now=EDITS[id]&&EDITS[id].name||ORIG[id].name,r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d");
+    r.appendChild(bossEl("span","flex:1"+(gone?";opacity:.5":""),now+" · £"+(EDITS[id]?EDITS[id].GBP:ORIG[id].GBP)+(hid?" (hidden)":gone?" (deleted)":EDITRAW[id]?" (changed)":"")));
+    function off(why){var o=ORIG[id];TOMBS=TOMBS.filter(function(x){return x.id!=="c_gone_"+id});if(why!==null)TOMBS.push({id:"c_gone_"+id,name:o.name.slice(0,60),desc:why,cat:"more",GBP:o.GBP,USD:o.USD,EUR:o.EUR,off:true});bossSave(MINE,null,bossEdit)}
+    if(gone&&!hid){var u=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#1f6b3a;color:#fff;cursor:pointer","Bring back");u.type="button";u.onclick=function(){off(null)};r.appendChild(u)}
     else{var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=id;bossFill();$("bname").focus()};r.appendChild(e);
-      r.appendChild(bossDel(now,function(){var o=ORIG[id];if(bossEdit===id)bossEdit="";TOMBS=TOMBS.concat({id:"c_gone_"+id,name:o.name.slice(0,60),desc:"",cat:"more",GBP:o.GBP,USD:o.USD,EUR:o.EUR,off:true});bossSave(MINE,null,bossEdit)}))}
+      var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(hid?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",hid?"Show":"Hide");h.type="button";h.setAttribute("aria-label",(hid?"Show ":"Hide ")+now);h.onclick=function(){h.disabled=true;off(hid?null:"hidden")};r.appendChild(h);
+      r.appendChild(bossDel(now,function(){if(bossEdit===id)bossEdit="";off("")}))}
     pr.appendChild(r)})(sid);
   d.appendChild(pr);pr.scrollTop=bossScroll;pr.onscroll=function(){bossScroll=pr.scrollTop};
   if(stock){var o0=ORIG[bossEdit],e0=EDITS[bossEdit]||{};
