@@ -660,6 +660,11 @@ $("freetest").onclick=function(){
   $("dtitle").textContent="Test order placed (£0.00)";$("txn").textContent=x;$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");finishPay(x,true,true)};
 function fail(x){$("msg").textContent=x?t(x):""}
 var HELP="The basket checkout didn't load. Open this page in Safari or Chrome and try again, or ask us on Discord.";
+// Where payments stop (owner asked, 23 Dec 2026). Counted like visits: no names, no baskets, no amounts. Each at most once per page load.
+// 2b ticked the box, 2c PayPal's buttons showed, pay-with-... which button, stop-... why it ended. Read them with tiktok-shop/source/dropoff.js.
+var STOPS={"no-buttons":"PayPal buttons didn't load","closed-paypal":"Closed PayPal without paying","declined":"Card or payment declined","not-confirmed":"Payment not confirmed","paypal-error":"PayPal error","price-changed":"Price changed while paying","being-checked":"PayPal is checking the payment","left-while-paying":"Left the page while paying"},inpay=false;
+function stopped(k){inpay=false;tally("stop-"+k,STOPS[k])}
+window.addEventListener("pagehide",function(){if(inpay)stopped("left-while-paying")});
 function sdk(cb){
   var ns="pp"+cur;if(window[ns]&&window[ns].Buttons)return cb(window[ns]);
   var s=document.createElement("script");s.src="https://www.paypal.com/sdk/js?client-id=BAAT3U1_jPDNTGnbJ3lnvstwjIol_lcYR5fmx2Rj5GmMyV-0_1bK8a8uLdlrxpVN694NWkk_YsYVQB3BBg&components=buttons&intent=capture&currency="+cur;s.setAttribute("data-namespace",ns);
@@ -671,16 +676,17 @@ function checkout(s){
   pay.textContent=t("Loading payment options…");pay.setAttribute("aria-disabled","true");
   sdk(function(pp){
     if(mine!==drawn)return;
-    if(!pp||!pp.Buttons){pay.hidden=true;return $("payalt").hidden?fail(HELP):0}
+    if(!pp||!pp.Buttons){stopped("no-buttons");pay.hidden=true;return $("payalt").hidden?fail(HELP):0}
     var total={currency_code:c,value:cash(s.total),breakdown:{item_total:{currency_code:c,value:cash(s.total+fixOff())}}},once=used&&PROMOS[used].once;if(fixOff())total.breakdown.discount={currency_code:c,value:cash(fixOff())};
     $("pp").hidden=false;
     pp.Buttons({style:{layout:"vertical",shape:"rect",height:48},
-      onInit:function(){if(mine===drawn)pay.hidden=true},
-      createOrder:function(d,act){fail("");var gb=giftBad((used?"code:"+used+"|":sale?"sale:dxp|":"")+"shop:"+codes.join(","));if(gb){fail(gb);return Promise.reject(new Error("gift"))}if(stale())return Promise.reject(new Error("price changed"));tally("3-went-to-pay","Went to pay");var unit={description:("Blazer Boosting - "+(used?"Code "+used+": ":"")+items.map(function(i){return (i.quantity>1?i.quantity+"x ":"")+i.name}).join(" + ")).slice(0,127),custom_id:whose((used?"code:"+used+"|":sale?"sale:dxp|":"")+"shop:"+codes.join(",")).slice(0,127),amount:total,items:items};if(once)unit.invoice_id="BB-"+used;return act.order.create({purchase_units:[unit],application_context:{shipping_preference:"NO_SHIPPING",brand_name:"BlazerBoosting"}})},
-      onApprove:function(d,act){busy=true;return act.order.capture().then(function(r){busy=false;paid(r)},function(e){busy=false;if(act.restart&&/INSTRUMENT_DECLINED/.test(String(e)))return act.restart();if(once&&/DUPLICATE_INVOICE_ID/.test(String(e&&e.message||e))){usedUp([used]);return fail("Someone else used that code first, so this payment didn't go through. Your basket is back to the normal price.")}fail("We couldn't confirm that payment. Check your PayPal or bank before trying again, and ask us on Discord if you're unsure.")})},
-      onCancel:function(){fail("Payment cancelled. Your basket is still here.")},
-      onError:function(){if(!busy&&mine===drawn)fail("PayPal had a problem. If you think you've paid, check your PayPal or bank before trying again.")}
-    }).render("#pp").then(null,function(){if(mine===drawn){pay.hidden=true;$("pp").hidden=true;if($("payalt").hidden)fail(HELP)}});
+      onInit:function(){tally("2c-saw-pay-buttons","Saw the pay buttons");if(mine===drawn)pay.hidden=true},
+      onClick:function(d){var f=String(d&&d.fundingSource||"").replace(/[^a-z]/gi,"").toLowerCase().slice(0,16)||"other";tally("pay-with-"+f,"Pressed pay: "+f)},
+      createOrder:function(d,act){fail("");var gb=giftBad((used?"code:"+used+"|":sale?"sale:dxp|":"")+"shop:"+codes.join(","));if(gb){fail(gb);return Promise.reject(new Error("gift"))}if(stale()){stopped("price-changed");return Promise.reject(new Error("price changed"))}inpay=true;tally("3-went-to-pay","Went to pay");var unit={description:("Blazer Boosting - "+(used?"Code "+used+": ":"")+items.map(function(i){return (i.quantity>1?i.quantity+"x ":"")+i.name}).join(" + ")).slice(0,127),custom_id:whose((used?"code:"+used+"|":sale?"sale:dxp|":"")+"shop:"+codes.join(",")).slice(0,127),amount:total,items:items};if(once)unit.invoice_id="BB-"+used;return act.order.create({purchase_units:[unit],application_context:{shipping_preference:"NO_SHIPPING",brand_name:"BlazerBoosting"}})},
+      onApprove:function(d,act){busy=true;return act.order.capture().then(function(r){busy=false;paid(r)},function(e){busy=false;if(act.restart&&/INSTRUMENT_DECLINED/.test(String(e))){stopped("declined");inpay=true;return act.restart()}stopped("not-confirmed");if(once&&/DUPLICATE_INVOICE_ID/.test(String(e&&e.message||e))){usedUp([used]);return fail("Someone else used that code first, so this payment didn't go through. Your basket is back to the normal price.")}fail("We couldn't confirm that payment. Check your PayPal or bank before trying again, and ask us on Discord if you're unsure.")})},
+      onCancel:function(){stopped("closed-paypal");fail("Payment cancelled. Your basket is still here.")},
+      onError:function(){if(inpay&&!busy)stopped("paypal-error");if(!busy&&mine===drawn)fail("PayPal had a problem. If you think you've paid, check your PayPal or bank before trying again.")}
+    }).render("#pp").then(null,function(){if(mine===drawn){stopped("no-buttons");pay.hidden=true;$("pp").hidden=true;if($("payalt").hidden)fail(HELP)}});
   });
 }
 // Log in with Discord. See tiktok-shop/source/login.js.
@@ -714,7 +720,7 @@ function claim(id,n){
 function finishPay(id,ok,mine){claiming="";$("auto").hidden=true;$("manual").hidden=false;if(me&&ok&&mine)claim(id,0)}
 function paid(r){
   var cap=null;try{cap=r.purchase_units[0].payments.captures[0]}catch(e){}
-  var ok=cap&&cap.status==="COMPLETED";if(cap&&(cap.status==="DECLINED"||cap.status==="FAILED"))return fail("That payment was declined. You can try another card.");
+  var ok=cap&&cap.status==="COMPLETED";if(cap&&(cap.status==="DECLINED"||cap.status==="FAILED")){stopped("declined");return fail("That payment was declined. You can try another card.")}inpay=false;if(!ok)stopped("being-checked");
   $("dtitle").textContent=t(ok?"Payment received":"Payment being checked by PayPal");$("txn").textContent=cap?cap.id:r.id;try{localStorage.setItem("lastpay",JSON.stringify({id:cap?cap.id:r.id,at:new Date().getTime(),who:me?me.id:""}))}catch(e){}lastDraw();
   if(ok)tally("4-paid","Paid in the basket");if(/^(INVITE|REWARD|GHOST|FIRST500)/.test(code)&&codeWins()){code="";try{localStorage.removeItem("mine");localStorage.removeItem("code")}catch(e){}}basket={};save();$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");finishPay(cap?cap.id:r.id,ok,true);
 }
@@ -967,8 +973,8 @@ $("qtab").onclick=function(){qopened=!qopened;queueLine()};document.addEventList
 $("qskip").onclick=function(){if(busy||basket.skipqueue)return;basket.skipqueue=1;save();tally("1-added-a-boost","Added a boost")};setTimeout(queueLive,0);document.addEventListener("visibilitychange",function(){if(!document.hidden)queueLive()});
 $("view").onclick=show;$("extra").onclick=change("friend",1);
 $("copy").onclick=function(){var b=this,txt=$("txn").textContent;function yes(){b.textContent=t("Copied")}function no(){b.textContent=t("Press and hold the ID to copy it")}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(yes,no);else no()};
-$("codebox").onsubmit=useCode;agree.onchange=function(){if(!stale())ready()};pay.onclick=function(e){if(stale())return e.preventDefault();var zs=sum();if(zs.count&&zs.ids.every(function(x){return ZERO[x]})&&isBoss()){e.preventDefault();if(!agree.checked)return fail("Tick the box above first.");return $("freetest").onclick()}if(pay.href)tally("3-went-to-pay","Went to pay")};$("close").onclick=function(){if(!busy)sheet.close()};
-$("payalt").onclick=function(e){if(busy||stale())return e.preventDefault();tally("3-went-to-pay","Went to pay")};
+$("codebox").onsubmit=useCode;agree.onchange=function(){if(stale())return;if(agree.checked&&sum().count)tally("2b-ticked-the-box","Ticked the box");ready()};pay.onclick=function(e){if(stale())return e.preventDefault();var zs=sum();if(zs.count&&zs.ids.every(function(x){return ZERO[x]})&&isBoss()){e.preventDefault();if(!agree.checked)return fail("Tick the box above first.");return $("freetest").onclick()}if(pay.href)tally("3-went-to-pay","Went to pay")};$("close").onclick=function(){if(!busy)sheet.close()};
+$("payalt").onclick=function(e){if(busy||stale())return e.preventDefault();tally("3-went-to-pay","Went to pay");tally("pay-with-link","Pressed pay: PayPal's own page")};
 // The last transaction ID, kept on this device for 7 days
 function lastPay(){try{var x=JSON.parse(localStorage.getItem("lastpay")||"null");if(x&&/^[A-Z0-9]{8,40}$/.test(x.id)&&new Date().getTime()-x.at<6048e5)return x.id}catch(e){}return ""}
 function lastDraw(){$("lastpay").hidden=!lastPay()||!sheet.showModal}
@@ -1162,7 +1168,7 @@ function member(tok,fresh){
 (function(){
   if(!/[?&]paid\b/.test(location.search))return;
   var a=$("after"),gone=function(){try{history.replaceState(null,"",location.pathname)}catch(e){}};
-  basket={};save();
+  tally("4-paid-link","Paid on PayPal's own page");basket={};save();
   $("afterclose").onclick=function(){if(a.close)a.close();else{a.removeAttribute("open");gone()}};
   a.onclose=gone;
   if(a.showModal)a.showModal();else{a.setAttribute("open","");a.scrollIntoView()}
