@@ -1069,12 +1069,12 @@ if(/[?&]orders(=|&|$)/.test(location.search))setTimeout(function(){if(me)openOrd
   /* Dragging. On a phone, up and down still scrolls the page, so a drag has to start sideways. */
   if(window.PointerEvent){
     b.addEventListener("pointerdown",function(e){skip=false;if(e.button||b.className==="melt")return;var r=box.getBoundingClientRect();d={id:e.pointerId,x:e.clientX,y:e.clientY,l:r.left,t:r.top,w:r.width,h:r.height,on:false,lx:e.clientX,dir:0,turns:0}});
-    b.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;var x=e.clientX-d.x,y=e.clientY-d.y;
+    document.addEventListener("pointermove",function(e){if(!d||e.pointerId!==d.id)return;var x=e.clientX-d.x,y=e.clientY-d.y;
       if(!d.on){if(Math.abs(x)+Math.abs(y)<9)return;d.on=touched=true;try{getSelection().removeAllRanges()}catch(z){}try{b.setPointerCapture(d.id)}catch(z){}box.className="";talk("Whoa! Put me down!",60000,"held")}
       var s=e.clientX-d.lx;if(Math.abs(s)>14){var way=s>0?1:-1;if(d.dir&&way!==d.dir)d.turns++;d.dir=way;d.lx=e.clientX;if(d.turns===5)talk("I feel dizzy...",60000,"dizzy")}
       x=Math.max(6-d.l,Math.min(R.clientWidth-6-d.w-d.l,x));y=Math.max(6-d.t,Math.min(window.innerHeight-6-d.h-d.t,y));box.style.transform="translate("+x+"px,"+y+"px)";box.className=d.l+x+d.w<190?"flip":""});
     var drop=function(e){if(!d||e.pointerId!==d.id)return;var was=d;d=null;if(!was.on)return;skip=e.type==="pointerup";setTimeout(function(){skip=false},60);box.className="home";box.style.transform="";talk(was.turns>=5?"Everything is spinning!":"Wheee!",2200,was.turns>=5?"dizzy":"boo");throwSnow(8)};
-    document.addEventListener("selectstart",function(e){if(d)e.preventDefault()});b.addEventListener("pointerup",drop);b.addEventListener("pointercancel",drop)}
+    document.addEventListener("selectstart",function(e){if(d)e.preventDefault()});document.addEventListener("pointerup",drop);document.addEventListener("pointercancel",drop)}
   document.addEventListener("mousemove",function(e){if(calm()||d)return;var r=b.getBoundingClientRect();if(r.bottom<0)return;var x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height*.4,q=Math.max(1,Math.sqrt(x*x+y*y)),m=Math.min(3,q/40);eyes.setAttribute("transform","translate("+(x/q*m).toFixed(1)+" "+(y/q*m).toFixed(1)+")")});
   /* A boost was added: look over the basket bar. */
   function pop(){if(!/ fest/.test(R.className)||$("bar").hidden)return;var v=b.querySelector("svg").cloneNode(true),low=$("bar").offsetHeight-1;clearTimeout(t3);clearTimeout(t4);peek.innerHTML="";peek.appendChild(v);peek.style.bottom=low+"px";peeksay.style.bottom=low+34+"px";peek.hidden=false;peek.className="";peek.getBoundingClientRect();peek.className="up";peeksay.textContent=t(PEEK[pk++%PEEK.length]);peeksay.className="on";
