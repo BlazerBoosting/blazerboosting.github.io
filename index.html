@@ -627,6 +627,8 @@ function ready(){
   pay.removeAttribute("href");
   if(one&&agree.checked&&LINKS[s.ids[0]][cur].link!=="#"){$("payalt").href=LINKS[s.ids[0]][cur].link;$("payalt").textContent=t("Want Apple Pay, or no buttons showing? Pay on PayPal's page");$("payalt").hidden=false}
   $("freetest").hidden=!(me&&BOSSES.indexOf(me.id)>=0&&s.count);
+  var zn=0;for(var zk=0;zk<s.ids.length;zk++)if(ZERO[s.ids[zk]])zn++;
+  if(zn){$("freetest").hidden=true;$("payalt").hidden=true;if(zn<s.ids.length){pay.hidden=true;return fail("£0.00 test products can't be paid for together with normal ones. Take one kind out of your basket.")}pay.textContent="Place test order for £0.00";return}
   if(s.count&&agree.checked)checkout(s);
 }
 // Owner's £0.00 test order (owner asked, 23 Dec 2026). No PayPal. The bot opens a ticket marked TEST, for the owners' accounts only
@@ -666,7 +668,7 @@ function checkout(s){
 var API="https://blazer-shop-helper.blazer-shop-helper.workers.dev",me=null,tok="",claiming="";
 function whose(x){var g=me?giftName():"",y=me?"u:"+me.id+"|"+(g?"g:"+g+"|":"")+x:x;if(y.length<127)return y;y=me?"u:"+me.id+"|"+x:x;return y.length<127?y:x} // the bot only opens a ticket by itself when the payment says whose it is
 function readLogin(x){try{var d=JSON.parse(decodeURIComponent(escape(atob(x.split(".")[0].replace(/-/g,"+").replace(/_/g,"/")))));if(/^\d{15,21}$/.test(d.id)&&d.exp>new Date().getTime()){me=d;tok=x;return true}}catch(e){}return false}
-function logout(){me=null;tok="";try{localStorage.removeItem("login");localStorage.removeItem("mine");localStorage.removeItem("nodeal")}catch(e){}if(/^(BACK|INVITE|REWARD)/.test(code)){code="";try{localStorage.removeItem("code")}catch(e){}}drawLogin();draw()}
+function logout(){me=null;tok="";try{localStorage.removeItem("login");localStorage.removeItem("mine");localStorage.removeItem("nodeal")}catch(e){}if(/^(BACK|INVITE|REWARD)/.test(code)){code="";try{localStorage.removeItem("code")}catch(e){}}if(RAWALL)mineShow(RAWALL,EDITRAW);drawLogin();draw()}
 function giftName(){var v=$("giftname").value.trim().toLowerCase().replace(/^@/,"");return me&&$("giftq").checked&&/^[a-z0-9_.]{2,32}$/.test(v)?v:""}
 function giftBad(x){if(!me||!$("giftq").checked)return "";var g=giftName();if(!g)return "Please type your friend's Discord username, or untick the gift box.";return ("u:"+me.id+"|g:"+g+"|"+x).length<127?"":"That's too many different items for one gift. Please gift fewer at once."}
 function giftDraw(){var ng=noGift();$("giftbox").hidden=!me||ng;if(!me||ng)$("giftq").checked=false;$("giftin").hidden=!$("giftq").checked;$("giftl").lastChild.textContent=t("🎁 This is a gift for a friend");$("giftname").placeholder=t("Friend's Discord username");$("giftname").setAttribute("aria-label",t("Friend's Discord username"));$("gifthelp").textContent=t("They need to be in our Discord. After you pay, they're added to your ticket and staff boost their account.")}
@@ -721,6 +723,13 @@ function mineSection(cat){var d=document.querySelector('details.cat[id="'+cat+'"
 // ORIG is each card as built, read before the language picker runs. A changed price drops the fixed PayPal link (basket only).
 // Deleted store products (owner asked, 21 Dec 2026): each is an "off" entry "c_gone_<id>" in the same list, so it can be brought back.
 // Hidden ones (owner asked, 22 Dec 2026) are the same entry with desc "hidden"; only the panel shows them differently.
+// £0.00 test prices (owner asked, 23 Dec 2026). Never saved as a real price, so nobody can buy for nothing: a store product gets the
+// hidden entry "c_gone_<id>" with desc "zero", and an added one is off plus a "c_gone_z_<key>" entry whose name is its id. Customers and the
+// Discord shop see both as hidden. ZERO lists them, and only an owner's page shows them, at 0.00.
+var ZERO={},RAWALL=null,NOPRICE=5000;
+function isBoss(){return !!me&&BOSSES.indexOf(me.id)>=0}
+function zeroMark(id){return {id:/^c_/.test(id)?"c_gone_z_"+testKey(id).toLowerCase():"c_gone_"+id,name:/^c_/.test(id)?id:ORIG[id].name.slice(0,60),desc:"zero",cat:"more",GBP:1,USD:1,EUR:1,off:true}}
+function zeroSet(id,on){var m=zeroMark(id);TOMBS=TOMBS.filter(function(x){return x.id!==m.id});if(on)TOMBS.push(m)}
 var ORIG={},EDITS={},TOUCHED={},NOGIFT={},NOFRIEND={},GONE={},TOMBS=[];
 function origGrab(){for(var k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),st=rows[k].querySelector("strong"),sm=rows[k].querySelector("small");if(!LINKS[id]||id==="ownertest"||rows[k].getAttribute("data-mine"))continue;
   rows[k]._o={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:""};ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
@@ -754,13 +763,13 @@ function counts(){var cats=document.querySelectorAll("details.cat");for(var k=0;
   if(!sm)sm=cats[k].querySelector("summary").appendChild(document.createElement("small"));
   sm.textContent=n===1?t("1 option"):t(n+" options");cats[k].style.display=n?"":"none"}}
 function mineShow(all,edits){
-  var list=[],g;GONE={};TOMBS=[];ONAME=null;for(g=0;g<all.length;g++){if(/^c_gone_/.test(all[g].id)){TOMBS.push(all[g]);GONE[all[g].id.slice(7)]=all[g].desc==="hidden"?"hidden":1}else list.push(all[g])}
-  for(g=0;g<HIDE0.length;g++)if(!GONE[HIDE0[g]]&&!(edits||{})[HIDE0[g]])GONE[HIDE0[g]]="hidden";
+  var list=[],g;RAWALL=all;GONE={};ZERO={};TOMBS=[];ONAME=null;for(g=0;g<all.length;g++){if(/^c_gone_/.test(all[g].id)){TOMBS.push(all[g]);if(all[g].desc==="zero"){var zi=/^c_gone_z_/.test(all[g].id)?all[g].name:all[g].id.slice(7);ZERO[zi]=1;if(!isBoss()&&!/^c_/.test(zi))GONE[zi]="hidden"}else GONE[all[g].id.slice(7)]=all[g].desc==="hidden"?"hidden":1}else list.push(all[g])}
+  for(g=0;g<HIDE0.length;g++)if(!GONE[HIDE0[g]]&&!ZERO[HIDE0[g]]&&!(edits||{})[HIDE0[g]])GONE[HIDE0[g]]="hidden";
   var k,olds=document.querySelectorAll(".item[data-mine]");for(k=0;k<olds.length;k++)olds[k].parentNode.removeChild(olds[k]);
-  editApply(edits||{});
+  editApply(edits||{});if(isBoss())for(k in ZERO)if(LINKS[k]&&ORIG[k])for(var zc in {GBP:1,USD:1,EUR:1}){LINKS[k][zc].price="0.00";LINKS[k][zc].link="#"}
   for(k=0;k<MINE.length;k++){delete LINKS[MINE[k].id];delete NO_CODE[MINE[k].id]}
   var more=document.querySelector('details.cat[id="more"]');MINE=list;if(more&&!list.some(function(p){return p.cat==="more"&&!p.off}))more.parentNode.removeChild(more);
-  for(k=0;k<list.length;k++){var p=list[k];if(p.off)continue;LINKS[p.id]={name:p.name,GBP:{price:p.GBP,link:"#"},USD:{price:p.USD,link:"#"},EUR:{price:p.EUR,link:"#"},pc:p.pc};if(!p.deal)NO_CODE[p.id]=1;if(p.nogift)NOGIFT[p.id]=1;if(p.nofriend)NOFRIEND[p.id]=1;mineSection(p.cat).appendChild(mineCard(p))}
+  for(k=0;k<list.length;k++){var p=list[k],z0=!!ZERO[p.id]&&p.off&&isBoss();if(p.off&&!z0)continue;LINKS[p.id]={name:p.name,GBP:{price:z0?"0.00":p.GBP,link:"#"},USD:{price:z0?"0.00":p.USD,link:"#"},EUR:{price:z0?"0.00":p.EUR,link:"#"},pc:p.pc};if(!p.deal)NO_CODE[p.id]=1;if(p.nogift)NOGIFT[p.id]=1;if(p.nofriend)NOFRIEND[p.id]=1;mineSection(p.cat).appendChild(mineCard(p))}
   try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(/^c_/.test(o)&&LINKS[o]&&!basket[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
   for(var b in basket)if(!LINKS[b]||GONE[b])delete basket[b];
   rows=document.querySelectorAll(".item");draw();bossDraw();
@@ -784,22 +793,22 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
   var list=bossEl("div","margin-bottom:14px");
   if(!MINE.length)list.appendChild(bossEl("p","opacity:.6;margin:0","No products added yet."));
   for(k=0;k<MINE.length;k++)(function(p){var r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d"+(p.off?";opacity:.5":""));
-    r.appendChild(bossEl("span","flex:1",p.name+" · £"+p.GBP+" · "+(CATNAMES[p.cat]||p.cat)+(p.off?" (hidden)":"")));
+    var zr=!!ZERO[p.id]&&p.off;r.appendChild(bossEl("span","flex:1",p.name+" · £"+(zr?"0.00":p.GBP)+" · "+(CATNAMES[p.cat]||p.cat)+(zr?" (test, only you)":p.off?" (hidden)":"")));
     var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=p.id;bossFill()};r.appendChild(e);
-    var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(p.off?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",p.off?"Show":"Hide");h.type="button";h.onclick=function(){bossSave(MINE.map(function(x){return x.id===p.id?bossCopy(x,{off:!p.off}):x}))};r.appendChild(h);
-    r.appendChild(bossDel(p.name,function(){if(bossEdit===p.id)bossEdit="";bossSave(MINE.filter(function(x){return x.id!==p.id}),null,bossEdit)}));
+    var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(p.off?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",zr?"End test":p.off?"Show":"Hide");h.type="button";h.onclick=function(){if(p.off&&Number(p.GBP)>=NOPRICE){bossEdit=p.id;bossFill();$("bmsg").textContent="Put a real price first, then save.";return}zeroSet(p.id,false);bossSave(MINE.map(function(x){return x.id===p.id?bossCopy(x,{off:!p.off}):x}))};r.appendChild(h);
+    r.appendChild(bossDel(p.name,function(){if(bossEdit===p.id)bossEdit="";zeroSet(p.id,false);bossSave(MINE.filter(function(x){return x.id!==p.id}),null,bossEdit)}));
     list.appendChild(r)})(MINE[k]);
   d.appendChild(bossEl("h4","margin:14px 0 6px","Products you added"));d.appendChild(list);
   // The store's own products: change the title, short line, prices or gift option, hide one, or delete one (it can be brought back).
   var stock=!!bossEdit&&!/^c_/.test(bossEdit)&&!!ORIG[bossEdit];
   d.appendChild(bossEl("h4","margin:14px 0 6px","Store products"));
   var pr=bossEl("div","max-height:300px;overflow:auto;margin-bottom:12px;padding:0 10px;border:1px solid #2a1a3d;border-radius:12px");pr.id="bstock";
-  for(var sid in ORIG)(function(id){var gone=!!GONE[id],hid=GONE[id]==="hidden",now=EDITS[id]&&EDITS[id].name||ORIG[id].name,r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d");
-    r.appendChild(bossEl("span","flex:1"+(gone?";opacity:.5":""),now+" · £"+(EDITS[id]?EDITS[id].GBP:ORIG[id].GBP)+(hid?" (hidden)":gone?" (deleted)":EDITRAW[id]?" (changed)":"")));
+  for(var sid in ORIG)(function(id){var gone=!!GONE[id],hid=GONE[id]==="hidden",zr=!!ZERO[id],now=EDITS[id]&&EDITS[id].name||ORIG[id].name,r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d");
+    r.appendChild(bossEl("span","flex:1"+(gone?";opacity:.5":""),now+" · £"+(zr?"0.00":EDITS[id]?EDITS[id].GBP:ORIG[id].GBP)+(zr?" (test, only you)":hid?" (hidden)":gone?" (deleted)":EDITRAW[id]?" (changed)":"")));
     function off(why){var o=ORIG[id];TOMBS=TOMBS.filter(function(x){return x.id!=="c_gone_"+id});if(why!==null)TOMBS.push({id:"c_gone_"+id,name:o.name.slice(0,60),desc:why,cat:"more",GBP:o.GBP,USD:o.USD,EUR:o.EUR,off:true});var es=null;if(why===null&&HIDE0.indexOf(id)>=0&&!EDITRAW[id]){es={};for(var ek in EDITRAW)es[ek]=EDITRAW[ek];es[id]={name:o.name,desc:o.desc,nogift:false,nofriend:false,GBP:o.GBP,USD:o.USD,EUR:o.EUR}}bossSave(MINE,es,bossEdit)}
     if(gone&&!hid){var u=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#1f6b3a;color:#fff;cursor:pointer","Bring back");u.type="button";u.onclick=function(){off(null)};r.appendChild(u)}
     else{var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=id;bossFill();$("bname").focus()};r.appendChild(e);
-      var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(hid?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",hid?"Show":"Hide");h.type="button";h.setAttribute("aria-label",(hid?"Show ":"Hide ")+now);h.onclick=function(){h.disabled=true;off(hid?null:"hidden")};r.appendChild(h);
+      var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(hid||zr?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",zr?"End test":hid?"Show":"Hide");h.type="button";h.setAttribute("aria-label",(zr?"End test for ":hid?"Show ":"Hide ")+now);h.onclick=function(){h.disabled=true;off(hid||zr?null:"hidden")};r.appendChild(h);
       r.appendChild(bossDel(now,function(){if(bossEdit===id)bossEdit="";off("")}))}
     pr.appendChild(r)})(sid);
   d.appendChild(pr);pr.scrollTop=bossScroll;pr.onscroll=function(){bossScroll=pr.scrollTop};
@@ -807,7 +816,7 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     d.appendChild(bossEl("h4","margin:6px 0 8px","Change "+(e0.name||o0.name)));
     field("Title"+(e0.name?" (was \""+o0.name+"\")":""),"bname",e0.name||o0.name).maxLength=60;
     field("Short line (leave empty to keep the original)","bdesc",e0.desc).maxLength=90;
-    field("Price in £ (was £"+o0.GBP+")","bgbp",e0.GBP||o0.GBP,"number").step="0.01";
+    field("Price in £ (was £"+o0.GBP+"). £0.00 = test, only you can see it","bgbp",ZERO[bossEdit]?"0.00":e0.GBP||o0.GBP,"number").step="0.01";
     field("Price in $ (was $"+o0.USD+")","busd",e0.USD||o0.USD,"number").step="0.01";
     field("Price in € (was €"+o0.EUR+")","beur",e0.EUR||o0.EUR,"number").step="0.01";
     tick("bgift","Show the \"gift for a friend\" option when this is in the basket",!e0.nogift);
@@ -815,7 +824,7 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     var m0=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");m0.id="bmsg";d.appendChild(m0);
     var r0=bossEl("div","display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap");
     var c0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Close");c0.type="button";c0.onclick=function(){bossEdit="";d.close()};r0.appendChild(c0);
-    if(EDITRAW[bossEdit]){var b0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Back to original");b0.type="button";b0.onclick=function(){var next=bossCopy(EDITRAW,{});delete next[bossEdit];bossSave(MINE,next)};r0.appendChild(b0)}
+    if(EDITRAW[bossEdit]){var b0=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","Back to original");b0.type="button";b0.onclick=function(){var next=bossCopy(EDITRAW,{});delete next[bossEdit];zeroSet(bossEdit,false);bossSave(MINE,next)};r0.appendChild(b0)}
     var s0=bossEl("button","padding:9px 16px;border-radius:10px;border:0;background:#9b4dff;color:#fff;cursor:pointer;font-weight:600","Save changes");s0.type="button";s0.onclick=bossStock;r0.appendChild(s0);
     d.appendChild(r0);return}
   var was=null;for(k=0;k<MINE.length;k++)if(MINE[k].id===bossEdit)was=MINE[k];if(!was)bossEdit="";
@@ -824,8 +833,8 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
   field("Title (shown on the card and the order)","bname",was&&was.name).maxLength=60;
   field("Short line under the name (optional)","bdesc",was&&was.desc).maxLength=90;
   d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85","Section"));var sel=bossEl("select",inp);sel.id="bcat";for(var c in CATNAMES){var o=bossEl("option","",CATNAMES[c]);o.value=c;sel.appendChild(o)}sel.value=was?was.cat:"more";d.appendChild(sel);
-  var gb=field("Price in £","bgbp",was&&was.GBP,"number");gb.step="0.01";gb.min="0.01";
-  var us=field("Price in $ (filled in from £ if empty)","busd",was&&was.USD,"number");us.step="0.01";var eu=field("Price in € (filled in from £ if empty)","beur",was&&was.EUR,"number");eu.step="0.01";
+  var nop=!!was&&Number(was.GBP)>=NOPRICE,gb=field("Price in £. £0.00 = test, only you can see it","bgbp",was&&(ZERO[was.id]&&was.off?"0.00":was.GBP),"number");gb.step="0.01";gb.min="0";
+  var us=field("Price in $ (filled in from £ if empty)","busd",was&&!nop?was.USD:null,"number");us.step="0.01";var eu=field("Price in € (filled in from £ if empty)","beur",was&&!nop?was.EUR:null,"number");eu.step="0.01";
   function tick(id,label,on){var l=bossEl("label","display:flex;gap:8px;align-items:center;margin:4px 0"),x=bossEl("input");x.type="checkbox";x.id=id;x.checked=!!on;l.appendChild(x);l.appendChild(document.createTextNode(label));d.appendChild(l)}
   tick("bpc","PC players only",was&&was.pc);tick("bdeal","Sales and discount codes apply to it",was&&was.deal);tick("bgift","Show the \"gift for a friend\" option when this is in the basket",!(was&&was.nogift));tick("bfriend","Show the \"+ Add a Friend\" offer when this is in the basket",!(was&&was.nofriend));
   var msg=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");msg.id="bmsg";d.appendChild(msg);
@@ -835,20 +844,20 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
   var sv=bossEl("button","padding:9px 16px;border-radius:10px;border:0;background:#9b4dff;color:#fff;cursor:pointer;font-weight:600",was?"Save changes":"Add product");sv.type="button";sv.onclick=bossAdd;
   row.appendChild(cl);row.appendChild(sv);d.appendChild(row)}
 function bossCopy(x,more){var y={},k;for(k in x)y[k]=x[k];for(k in more)y[k]=more[k];return y}
-function bossAdd(){var name=$("bname").value.replace(/\s+/g," ").trim(),g=Number($("bgbp").value),u=Number($("busd").value)||Math.round(g*132)/100,e=Number($("beur").value)||Math.round(g*115)/100;
-  if(name.length<2)return $("bmsg").textContent="Give it a name.";if(!(g>=0.01&&g<=5000))return $("bmsg").textContent="Put a £ price between 0.01 and 5000.";if(!(u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Check the $ and € prices.";
+function bossAdd(){var name=$("bname").value.replace(/\s+/g," ").trim(),zero=$("bgbp").value.trim()!==""&&Number($("bgbp").value)===0,w0=MINE.filter(function(x){return x.id===bossEdit})[0],g=zero?(w0?Number(w0.GBP):NOPRICE):Number($("bgbp").value),u=zero?(w0?Number(w0.USD):NOPRICE):Number($("busd").value)||Math.round(g*132)/100,e=zero?(w0?Number(w0.EUR):NOPRICE):Number($("beur").value)||Math.round(g*115)/100;
+  if(name.length<2)return $("bmsg").textContent="Give it a name.";if(!(g>=0.01&&g<=5000))return $("bmsg").textContent="Put a £ price up to 5000, or 0.00 to test it yourself.";if(!(u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Check the $ and € prices.";
   var id=bossEdit;if(!id){var base="c_"+(name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,18)||"item"),n=1;id=base;while(LINKS[id]||MINE.some(function(x){return x.id===id}))id=base+"_"+(++n)}
-  var p={id:id,name:name,desc:$("bdesc").value.replace(/\s+/g," ").trim(),cat:$("bcat").value,GBP:g,USD:u,EUR:e,pc:$("bpc").checked,deal:$("bdeal").checked,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked,off:false},had=false;
-  var next=MINE.map(function(x){if(x.id===id){had=true;return bossCopy(x,p)}return x});if(!had)next.push(p);bossSave(next)}
-function bossStock(){var o=ORIG[bossEdit],name=$("bname").value.replace(/\s+/g," ").trim(),desc=$("bdesc").value.replace(/\s+/g," ").trim(),g=Number($("bgbp").value),u=Number($("busd").value),e=Number($("beur").value);
+  var p={id:id,name:name,desc:$("bdesc").value.replace(/\s+/g," ").trim(),cat:$("bcat").value,GBP:g,USD:u,EUR:e,pc:$("bpc").checked,deal:$("bdeal").checked,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked,off:zero},had=false;
+  var next=MINE.map(function(x){if(x.id===id){had=true;return bossCopy(x,p)}return x});if(!had)next.push(p);zeroSet(id,zero);bossSave(next)}
+function bossStock(){var o=ORIG[bossEdit],name=$("bname").value.replace(/\s+/g," ").trim(),desc=$("bdesc").value.replace(/\s+/g," ").trim(),zero=$("bgbp").value.trim()!==""&&Number($("bgbp").value)===0,p0=EDITS[bossEdit]||o,g=Number(zero?p0.GBP:$("bgbp").value),u=Number(zero?p0.USD:$("busd").value),e=Number(zero?p0.EUR:$("beur").value);
   if(name===o.name)name="";
   if(name&&name.length<2)return $("bmsg").textContent="Make the name at least 2 letters, or leave it empty.";
-  if(!(g>=0.01&&g<=5000&&u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Put prices between 0.01 and 5000.";
+  if(!(g>=0.01&&g<=5000&&u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Put prices up to 5000, or £0.00 to test it yourself.";
   var next=bossCopy(EDITRAW,{}),same=!name&&!desc&&$("bgift").checked&&$("bfriend").checked&&g===Number(o.GBP)&&u===Number(o.USD)&&e===Number(o.EUR);
   if(same)delete next[bossEdit];else next[bossEdit]={name:name,desc:desc,GBP:g,USD:u,EUR:e,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked};
-  var keep=bossEdit;bossSave(MINE,next,keep)}
+  var keep=bossEdit;if(zero||ZERO[keep])zeroSet(keep,zero);bossSave(MINE,next,keep)}
 function bossSave(list,edits,keep){if($("bmsg"))$("bmsg").textContent="Saving…";
-  ask("/products",{products:list.concat(TOMBS),edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent="Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again.";mineLoad()})}
+  ask("/products",{products:list.concat(TOMBS),edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent=keep&&ZERO[keep]?"Saved. It's £0.00 for you only. Customers can't see it until you put a real price back.":"Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again.";mineLoad()})}
 origGrab();editApply({});draw();mineLoad();
 // Shortcuts open the section before the page jumps to it
 var jump=document.querySelectorAll(".jump a");for(i=0;i<jump.length;i++)jump[i].onclick=function(){var d=$(this.getAttribute("href").slice(1));if(d)d.open=true};
@@ -939,7 +948,7 @@ $("qtab").onclick=function(){qopened=!qopened;queueLine()};document.addEventList
 $("qskip").onclick=function(){if(busy||basket.skipqueue)return;basket.skipqueue=1;save();tally("1-added-a-boost","Added a boost")};setTimeout(queueLive,0);document.addEventListener("visibilitychange",function(){if(!document.hidden)queueLive()});
 $("view").onclick=show;$("extra").onclick=change("friend",1);
 $("copy").onclick=function(){var b=this,txt=$("txn").textContent;function yes(){b.textContent=t("Copied")}function no(){b.textContent=t("Press and hold the ID to copy it")}if(navigator.clipboard)navigator.clipboard.writeText(txt).then(yes,no);else no()};
-$("codebox").onsubmit=useCode;agree.onchange=function(){if(!stale())ready()};pay.onclick=function(e){if(stale())return e.preventDefault();if(pay.href)tally("3-went-to-pay","Went to pay")};$("close").onclick=function(){if(!busy)sheet.close()};
+$("codebox").onsubmit=useCode;agree.onchange=function(){if(!stale())ready()};pay.onclick=function(e){if(stale())return e.preventDefault();var zs=sum();if(zs.count&&zs.ids.every(function(x){return ZERO[x]})&&isBoss()){e.preventDefault();if(!agree.checked)return fail("Tick the box above first.");return $("freetest").onclick()}if(pay.href)tally("3-went-to-pay","Went to pay")};$("close").onclick=function(){if(!busy)sheet.close()};
 $("payalt").onclick=function(e){if(busy||stale())return e.preventDefault();tally("3-went-to-pay","Went to pay")};
 // The last transaction ID, kept on this device for 7 days
 function lastPay(){try{var x=JSON.parse(localStorage.getItem("lastpay")||"null");if(x&&/^[A-Z0-9]{8,40}$/.test(x.id)&&new Date().getTime()-x.at<6048e5)return x.id}catch(e){}return ""}
