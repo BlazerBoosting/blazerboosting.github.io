@@ -63,7 +63,7 @@ details{border-top:1px solid var(--line)}summary{cursor:pointer;font-weight:600;
 .pay{background:var(--flame);color:#fff}.alt{background:none;border:2px solid var(--line)}
 .small{font-size:14px;color:var(--soft)}
 main+footer{margin-top:44px;padding-top:20px;padding-bottom:44px;border-top:1px solid var(--line)}main+footer p+p{margin-top:10px}
-dialog:not([open]){display:none}dialog{width:min(100%,480px);max-width:none;max-height:94dvh;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;background:var(--panel);color:var(--ink);padding:24px 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
+dialog:not([open]){display:none}dialog{width:min(100%,480px);max-width:none;max-height:94vh;max-height:94dvh;overscroll-behavior:contain;margin:auto auto 0;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;background:var(--panel);color:var(--ink);padding:24px 20px max(24px,env(safe-area-inset-bottom));overflow:auto}
 dialog::backdrop{background:#000b}#sheet{position:fixed;top:0;right:0;bottom:0;left:0;height:-moz-fit-content;height:fit-content;z-index:1000}#veil{position:fixed;top:0;right:0;bottom:0;left:0;background:#000b;z-index:999}
 @media(min-width:600px){dialog{margin:auto;border:1px solid var(--line);border-radius:22px}}
 dialog h2{margin:0;font-size:32px}dialog .price{font-size:44px;margin:6px 0 14px;color:var(--hot)}
@@ -174,6 +174,7 @@ header{padding-bottom:40px}.fest header{padding-bottom:40px}.proof{padding:24px 
 @media(min-width:960px){.fest #sgbox{right:440px;bottom:18px;width:136px}#sg{width:136px;height:170px}}
 #sgwin{position:fixed;z-index:7;left:50%;bottom:20px;width:min(400px,calc(100% - 28px));transform:translateX(-50%);padding:18px 20px;background:linear-gradient(135deg,#5a1bb0,#9b35f5 60%,#c04bff);color:#fff;border:2px dashed rgba(255,255,255,.65);border-radius:18px;box-shadow:0 14px 44px rgba(0,0,0,.6),0 0 44px rgba(155,53,245,.55);text-align:left}#sgwin[hidden]{display:none!important}#sgwin strong{display:block;margin-right:34px;font-size:21px;line-height:1.2}#sgwin p{margin:6px 0 0;color:#fff;font-size:16px;line-height:1.35}#sgwin #sggo{margin-top:12px;padding:11px 18px;background:#fff;color:#4a1192;border:0;border-radius:10px;font-weight:700;font-size:16px}#sgwin #sggo[hidden]{display:none}#sgwin #sgx{position:absolute;top:8px;right:8px;width:38px;height:38px;padding:0;background:none;border:0;color:#fff;font-size:24px;line-height:1}#sgwin button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){html:not(.nofx) #sgwin.in{animation:sgwin .6s cubic-bezier(.3,1.5,.5,1)}}@keyframes sgwin{0%{transform:translateX(-50%) translateY(60px) rotate(-5deg) scale(.6);opacity:0}}
+html[data-held]{overflow-y:scroll}html[data-held] body{position:fixed;left:0;right:0;width:100%}
 </style>
 </head>
 <body>
@@ -1178,6 +1179,13 @@ var behind=[].slice.call(document.body.children).filter(function(e){return e!==s
 function cover(on){$("veil").hidden=!on;behind.forEach(function(e){if(on)e.setAttribute("inert","");else e.removeAttribute("inert")})}
 // True while PayPal's or the bank's own window is open in the page.
 function paying(){return [].some.call(document.body.children,function(e){return e!==sheet&&behind.indexOf(e)<0&&e.querySelector("iframe")&&e.offsetHeight>50})}
+// While the basket or any other window is open, the page behind stays still, and goes back to the same place after (owner reported, 23 Dec 2026:
+// on phones, scrolling the basket moved the page instead).
+(function(){var D=document.documentElement,B=document.body,held=false,y=0;
+  function hold(){var on=!!document.querySelector("dialog[open]");if(on===held)return;held=on;
+    if(on){y=Math.max(0,window.pageYOffset||0);D.setAttribute("data-held","");B.style.top=-y+"px"}
+    else{D.removeAttribute("data-held");B.style.top="";var was=D.style.scrollBehavior;D.style.scrollBehavior="auto";window.scrollTo(0,y);D.style.scrollBehavior=was}}
+  if(window.MutationObserver)new MutationObserver(hold).observe(B,{subtree:true,attributes:true,attributeFilter:["open"]});hold()})();
 function openSheet(){if(sheet.open)return;cover(true);sheet.show();sheet.scrollTop=0}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheet.open&&!busy&&!paying())sheet.close()});
 sheet.onclose=function(){cover(false);drawn++;$("pp").innerHTML=""};
