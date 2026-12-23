@@ -445,6 +445,7 @@ if(mouse){
 <a class="btn pay" id="pay" rel="noopener" aria-disabled="true"></a>
 <div id="pp" hidden></div>
 <a id="payalt" rel="noopener" hidden></a>
+<button class="btn alt" id="freetest" type="button" style="margin-top:10px" hidden>🧪 Test order for £0.00 (owner only)</button>
 <p id="msg" role="alert"></p>
 <p class="small" id="aftauto" style="margin-top:10px" hidden>After you pay, your ticket opens by itself in our Discord.</p>
 <p class="small" id="aftman" style="margin-top:10px">After paying, join our Discord and press <b>I paid on the website</b> in order-here. Enter your transaction ID and the email you paid with.</p>
@@ -625,8 +626,17 @@ function ready(){
   pay.textContent=t("Pay $1",SIGN[cur]+cash(s.total));$("payalt").hidden=true;pay.setAttribute("aria-disabled",agree.checked?"false":"true");
   pay.removeAttribute("href");
   if(one&&agree.checked&&LINKS[s.ids[0]][cur].link!=="#"){$("payalt").href=LINKS[s.ids[0]][cur].link;$("payalt").textContent=t("Want Apple Pay, or no buttons showing? Pay on PayPal's page");$("payalt").hidden=false}
+  $("freetest").hidden=!(me&&BOSSES.indexOf(me.id)>=0&&s.count);
   if(s.count&&agree.checked)checkout(s);
 }
+// Owner's £0.00 test order (owner asked, 23 Dec 2026). No PayPal. The bot opens a ticket marked TEST, for the owners' accounts only
+// (commands/site-login.js testOrder). The ID holds the basket: TEST0, 3 random, then per item 3 letters from its id and the amount.
+function testKey(id){var n=7;for(var i=0;i<id.length;i++)n=(n*31+id.charCodeAt(i))%46656;return ("00"+n.toString(36)).slice(-3).toUpperCase()}
+$("freetest").onclick=function(){
+  if(busy||!me)return;var s=sum();if(!s.count)return;
+  var x="TEST0"+("00"+Math.floor(Math.random()*46656).toString(36)).slice(-3).toUpperCase();
+  for(var i=0;i<s.ids.length&&i<8;i++)x+=testKey(s.ids[i])+basket[s.ids[i]].toString(36).toUpperCase();
+  $("dtitle").textContent="Test order placed (£0.00)";$("txn").textContent=x;$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");finishPay(x,true,true)};
 function fail(x){$("msg").textContent=x?t(x):""}
 var HELP="The basket checkout didn't load. Open this page in Safari or Chrome and try again, or ask us on Discord.";
 function sdk(cb){
