@@ -1241,7 +1241,7 @@ function paying(){return [].some.call(document.body.children,function(e){return 
 function openSheet(){if(sheet.open)return;cover(true);sheet.show();sheet.scrollTop=0}
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&sheet.open&&!busy&&!paying())sheet.close()});
 sheet.onclose=function(){cover(false);drawn++;$("pp").innerHTML=""};
-// Spooky sound: quiet wind and a low hum, with a far-off noise now and then. Browsers only allow sound after the first tap, so it starts then.
+// Spooky sound: wind and a low hum in an empty house, with a far-off noise now and then. Browsers only allow sound after the first tap, so it starts then.
 // It goes quiet while the basket is open, while a video plays and when they leave the tab. The mute choice is remembered on that device.
 (function(){
   var AC=window.AudioContext||window.webkitAudioContext,b=$("snd"),on=true,ctx=null,out=null,playing=false,timer=0,stopper=0,vid=$("boostvid");if(!AC)return;
@@ -1250,28 +1250,47 @@ sheet.onclose=function(){cover(false);drawn++;$("pp").innerHTML=""};
   function osc(type,f,to,d){var o=ctx.createOscillator();o.type=type;o.frequency.value=f;o.connect(to);o.start();if(d)o.stop(ctx.currentTime+d);return o}
   function vol(v,to){var g=ctx.createGain();g.gain.value=v;g.connect(to);return g}
   function filt(type,f,q,to){var x=ctx.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;x.connect(to);return x}
+  var room=null,noise=null,winds=[],gustT=0;
+  function R(a,b){return a+Math.random()*(b-a)}
+  function curve(p,T,list){p.setValueAtTime(list[0][1],T);for(var k=1;k<list.length;k++)p.linearRampToValueAtTime(list[k][1],T+list[k][0])}
+  // Where a noise comes from: left or right, how near, and how much of the room's echo it gets.
+  function spot(near,echo,side){var g=vol(1,vol(near,out));g.connect(vol(echo,room));if(!ctx.createStereoPanner)return g;var p=ctx.createStereoPanner();p.pan.value=side;p.connect(g);return p}
+  function hiss(to,d,rate){var n=ctx.createBufferSource();n.buffer=noise;n.loop=true;n.playbackRate.value=rate||1;n.connect(to);n.start(ctx.currentTime,R(0,3));if(d)n.stop(ctx.currentTime+d);return n}
   function build(){
     if(navigator.audioSession)try{navigator.audioSession.type="ambient"}catch(e){}
-    ctx=new AC();out=vol(0,ctx.destination);
-    var n=ctx.sampleRate*4,buf=ctx.createBuffer(1,n,ctx.sampleRate),d=buf.getChannelData(0),last=0,k;
-    for(k=0;k<n;k++){last=(last+(Math.random()*2-1)*.04)/1.02;d[k]=last*5}
-    for(k=0;k<4000;k++)d[k]=d[k]*k/4000+d[n-4000+k]*(1-k/4000);
-    var w=ctx.createBufferSource();w.buffer=buf;w.loop=true;w.loopEnd=(n-4000)/ctx.sampleRate;
-    var band=filt("bandpass",420,1.4,vol(.55,out));w.connect(band);w.start();osc("sine",.07,vol(190,band.frequency));osc("sine",.031,vol(120,band.frequency));
-    var hum=vol(.1,out);osc("sine",.09,vol(.04,hum.gain));osc("sine",98,hum);osc("sine",98.7,hum);osc("sine",116.5,vol(.45,hum));
+    ctx=new AC();var top=ctx.destination,k,c,d,sr=ctx.sampleRate;
+    if(ctx.createDynamicsCompressor){top=ctx.createDynamicsCompressor();top.threshold.value=-20;top.ratio.value=6;top.connect(ctx.destination)}
+    out=vol(0,top);
+    noise=ctx.createBuffer(1,sr*4,sr);d=noise.getChannelData(0);for(k=0;k<d.length;k++)d[k]=Math.random()*2-1;
+    // The echo of a big empty house: three seconds that get darker as they fade.
+    var len=Math.floor(sr*3),ir=ctx.createBuffer(2,len,sr);for(c=0;c<2;c++){d=ir.getChannelData(c);var y=0,e=1,fall=Math.exp(-5.5/len);for(k=0;k<len;k++){e*=fall;y+=(Math.random()*2-1-y)*(.55-.45*k/len);d[k]=y*e*Math.min(1,k/300)}}
+    room=ctx.createConvolver();room.buffer=ir;room.connect(vol(1.1,out));
+    winds=[-.75,.75].map(function(side,i){var g=vol(.1,spot(.8,.35,side)),f=filt("bandpass",420,3.2,g),h=filt("bandpass",900,5,vol(.35,g));hiss(f,0,.9+i*.13);hiss(h,0,.8+i*.17);return {g:g,f:f,h:h}});
+    hiss(filt("lowpass",110,.7,vol(.5,out)));
+    var hum=vol(.05,spot(.9,.6,0)),low=filt("lowpass",380,.7,hum);osc("sine",.06,vol(.025,hum.gain));osc("triangle",110,low);osc("triangle",110.7,low);osc("triangle",130.6,vol(.5,low));osc("sine",155.8,vol(.35,low));
+    gust();
   }
-  // The far-off noises. Each one fades in and out by itself.
-  function wail(){var T=ctx.currentTime,d=3.4,g=vol(0,out),f=300+Math.random()*120,o=osc("sine",f,g,d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.09,T+1);g.gain.linearRampToValueAtTime(0,T+d);o.frequency.setValueAtTime(f,T);o.frequency.linearRampToValueAtTime(f*1.35,T+1.1);o.frequency.linearRampToValueAtTime(f*.8,T+d);osc("sine",5,vol(7,o.frequency),d)}
-  function creak(){var T=ctx.currentTime,d=1.5,g=vol(0,out),o=osc("sawtooth",38,filt("bandpass",720,7,g),d);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.16,T+.3);g.gain.linearRampToValueAtTime(.05,T+.8);g.gain.linearRampToValueAtTime(.12,T+1);g.gain.linearRampToValueAtTime(0,T+d);o.frequency.linearRampToValueAtTime(74,T+.7);o.frequency.linearRampToValueAtTime(30,T+d)}
-  function bell(){[[392,.07],[622,.035],[1047,.016]].forEach(function(p){var T=ctx.currentTime,g=vol(0,out);osc("sine",p[0],g,4.2);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(p[1],T+.02);g.gain.exponentialRampToValueAtTime(.0005,T+4)})}
-  function knock(){for(var k=0;k<3;k++){var T=ctx.currentTime+k*.42,g=vol(0,out),o=osc("sine",150,g,2);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(.3,T+.008);g.gain.exponentialRampToValueAtTime(.0005,T+.24);o.frequency.setValueAtTime(150,T);o.frequency.exponentialRampToValueAtTime(70,T+.2)}}
-  var set=[wail,creak,bell,knock],prev=-1;
-  function later(ms){clearTimeout(timer);timer=setTimeout(function(){if(!playing)return;var k;do{k=Math.floor(Math.random()*set.length)}while(k===prev);prev=k;set[k]();later(14e3+Math.random()*16e3)},ms)}
+  // Wind that swells, drops and moves from one side to the other.
+  function gust(){clearTimeout(gustT);var T=ctx.currentTime;winds.forEach(function(w){var p=Math.random();w.f.frequency.setTargetAtTime(260+p*420,T,1.6);w.h.frequency.setTargetAtTime(700+p*900,T,1.9);w.g.gain.setTargetAtTime(.12+p*p*.62,T,1.5)});gustT=setTimeout(function(){if(playing)gust()},R(2500,5500))}
+  // The far-off noises.
+  function wail(){var T=ctx.currentTime,d=R(4,5.5),f=R(250,340),g=vol(0,spot(.25,1,R(-.8,.8))),a=filt("bandpass",f*2,2.5,g),b=filt("bandpass",f*3.4,5,vol(.5,g));curve(g.gain,T,[[0,0],[d*.35,.62],[d*.6,.45],[d,0]]);
+    [1,1.006,.5].forEach(function(m){var o=osc(m<1?"sine":"sawtooth",f*m,a,d);o.connect(b);curve(o.frequency,T,[[0,f*m*.92],[d*.35,f*m*1.42],[d*.6,f*m*1.3],[d,f*m*.8]]);var v=vol(0,o.frequency);osc("sine",R(4.6,5.4),v,d);curve(v.gain,T,[[0,0],[d*.4,f*m*.012],[d,f*m*.03]])});var br=vol(.5,a);hiss(br,d)}
+  function whisper(){var T=ctx.currentTime,side=Math.random()<.5?-.85:.85,g=spot(1.7,.8,side),n=Math.floor(R(5,9)),t=0;for(var k=0;k<n;k++){var L=R(.09,.26),e=vol(0,g);curve(e.gain,T+t,[[0,0],[L*.3,R(.5,1)],[L,0]]);[[R(450,900),6,1.1],[R(1200,2300),8,1],[R(2900,4200),5,.5]].forEach(function(p){var x=filt("bandpass",p[0],p[1],vol(p[2],e));x.frequency.linearRampToValueAtTime(p[0]*R(.75,1.3),T+t+L);var h=hiss(x);h.stop(T+t+L+.05)});t+=L+R(.02,.12);if(Math.random()<.2)t+=.3}}
+  function creak(){var T=ctx.currentTime,d=R(1.6,2.6),g=vol(0,spot(1.5,2,R(-.7,.7))),o=ctx.createOscillator(),t;o.type="sawtooth";for(t=0;t<d;t+=.035)o.frequency.setValueAtTime((16+46*Math.sin(Math.PI*t/d))*R(.86,1.16),T+t);[[410,14,1],[930,16,.8],[1720,18,.45],[2600,14,.2]].forEach(function(p){var x=filt("bandpass",p[0],p[1],vol(p[2]*3,g));x.frequency.linearRampToValueAtTime(p[0]*1.18,T+d*.6);o.connect(x)});curve(g.gain,T,[[0,0],[d*.2,.6],[d*.45,.25],[d*.7,.7],[d,0]]);o.start(T);o.stop(T+d)}
+  function musicbox(){var T=ctx.currentTime,to=spot(.35,.8,R(-.5,.5)),tunes=[[880,1046.5,987.8,659.3,698.5,659.3],[659.3,880,830.6,987.8,880],[1046.5,987.8,880,830.6,659.3]],n=tunes[Math.floor(Math.random()*tunes.length)],t=0;for(var k=0;k<n.length;k++){t=k*.52+k*k*.028;[[1,.24],[2.01,.06],[5.4,.03]].forEach(function(p){var g=vol(0,to),o=ctx.createOscillator();o.frequency.value=n[k]*p[0]*R(.996,1.003);o.connect(g);g.gain.setValueAtTime(0,T+t);g.gain.linearRampToValueAtTime(p[1],T+t+.004);g.gain.exponentialRampToValueAtTime(.0004,T+t+2.2/Math.sqrt(p[0]));o.start(T+t);o.stop(T+t+2.3)})}}
+  function thud(T,to,f,v){var g=vol(0,to),o=ctx.createOscillator();o.frequency.setValueAtTime(f*2.2,T);o.frequency.exponentialRampToValueAtTime(f,T+.07);o.connect(g);g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(v,T+.006);g.gain.exponentialRampToValueAtTime(.0005,T+.22);o.start(T);o.stop(T+.3);
+    var e=vol(0,to),h=hiss(filt("lowpass",f*9,1,e));e.gain.setValueAtTime(0,T);e.gain.linearRampToValueAtTime(v*.55,T+.004);e.gain.exponentialRampToValueAtTime(.0005,T+.11);h.stop(T+.2)}
+  function steps(){var n=Math.floor(R(5,8)),from=Math.random()<.5?-.9:.9,T=ctx.currentTime;for(var k=0;k<n;k++)thud(T+k*.62+R(0,.05),spot(.5+.07*k,.6,from*(1-1.4*k/n)),k%2?72:80,.42+.05*k)}
+  function slam(){var T=ctx.currentTime,to=spot(.5,1,R(-.6,.6));thud(T,to,62,1);thud(T+.05,to,95,.5);thud(T+.31,to,110,.16)}
+  function radio(){var T=ctx.currentTime,d=R(1.8,2.6),e=vol(0,spot(2.6,1.1,R(-.6,.6))),x=filt("bandpass",1500,1.1,e),y=filt("bandpass",2600,9,vol(1.4,e)),t;hiss(x,d);hiss(y,d);for(t=0;t<d-.12;t+=.11){e.gain.setValueAtTime(R(.06,.34),T+t);e.gain.setValueAtTime(0,T+t+R(.07,.1));y.frequency.setValueAtTime(R(900,3600),T+t)}e.gain.setValueAtTime(0,T+d-.1)}
+  var set=[wail,whisper,creak,musicbox,steps,slam,radio],bag=[];
+  // Plays them all once in a mixed order before any comes round again.
+  function later(ms){clearTimeout(timer);timer=setTimeout(function(){if(!playing)return;if(!bag.length)bag=set.slice().sort(function(){return Math.random()-.5});bag.pop()();later(R(11e3,22e3))},ms)}
   function fade(v,s){var T=ctx.currentTime;out.gain.cancelScheduledValues(T);out.gain.setValueAtTime(out.gain.value,T);out.gain.linearRampToValueAtTime(v,T+s)}
   function check(tap){
     var want=on&&!document.hidden&&!sheet.open&&!(vid&&!vid.paused&&!vid.ended);
     if(want===playing&&!(want&&ctx.state!=="running"&&tap))return;
-    if(want){if(!ctx&&!tap)return;try{if(!ctx)build();clearTimeout(stopper);if(ctx.state!=="running"){var r=ctx.resume();if(r&&r.then)r.then(null,function(){})}if(!playing){fade(.22,2.5);later(6e3)}playing=true}catch(e){on=false;label()}}
+    if(want){if(!ctx&&!tap)return;try{if(!ctx)build();clearTimeout(stopper);if(ctx.state!=="running"){var r=ctx.resume();if(r&&r.then)r.then(null,function(){})}if(!playing){fade(.4,2.5);gust();later(5e3)}playing=true}catch(e){on=false;label()}}
     else{playing=false;clearTimeout(timer);fade(0,.35);clearTimeout(stopper);stopper=setTimeout(function(){if(!playing&&ctx.suspend)ctx.suspend()},500)}
   }
   b.hidden=false;onlang.push(label);label();
