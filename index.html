@@ -186,6 +186,13 @@ html[data-first] .pair,html[data-first] .revs,html[data-first] .faq,html[data-fi
 #snd{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;font-size:15px;font-weight:500;border-radius:10px;background:var(--panel);border:1px solid var(--line)}#snd[hidden]{display:none}#snd:hover{background:var(--up)}
 #snd .x,#snd.mute .w{display:none}#snd.mute .x{display:inline}#snd.mute{color:var(--soft)}
 @media(max-width:699px){#snd{width:44px;padding:0;justify-content:center}#snd span{display:none}}
+
+.ic.pic{width:34px;height:34px;padding:0}.ic.pic img{display:block;width:34px;height:34px;border-radius:9px;object-fit:cover}
+#offer{display:flex;align-items:center;gap:16px;margin-top:28px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:14px}#offer div{flex:1}#offer strong{display:block;font-size:19px}#offer p{margin:4px 0 0;color:var(--soft);font-size:15px}#offer.yes{border-color:#3ddc84}#offergo{flex:none;padding:0 18px;background:var(--flame);color:#fff}#offergo:hover{background:#ad55fb}
+#offers>p{color:var(--soft);margin-top:6px}#ofform label{display:block;padding:0;margin-top:16px;font-size:15px;color:var(--soft)}#ofform textarea,#ofform input,#ofform select{display:block;width:100%;margin-top:6px;padding:11px 12px;font:500 17px/1.4 Barlow,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;min-height:48px}#ofform textarea{resize:vertical}#ofform .seg{margin:16px 0 0}#ofpay{display:grid;grid-template-columns:1fr 104px;gap:10px;align-items:end}#ofsend{width:100%;margin-top:18px;background:var(--flame);color:#fff}#ofsend:hover{background:#ad55fb}#ofsend:disabled{opacity:.6}#ofmsg{min-height:1.4em;margin-top:10px;color:var(--hot)!important}#ofmsg.good{color:#7ee2a8!important}
+#ofhead{margin:22px 0 8px;font-size:18px}#oflist{list-style:none;margin:0;padding:0;display:grid;gap:8px}#oflist li{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:12px}#oflist span{overflow-wrap:anywhere}#oflist b{font-variant-numeric:tabular-nums}#oflist small{color:var(--soft);font-size:14px}#oflist small.yes{color:#7ee2a8}#oflist small.no{color:#ff8f8f}#oflist button{grid-column:1/-1;min-height:44px;background:var(--flame);color:#fff}
+@media(max-width:480px){#offer{display:block}#offergo{width:100%;margin-top:14px}}
+#boss input:not([type=checkbox]),#boss select{height:auto;min-height:46px}#boss .icpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin:4px 0 12px}#boss .icpick button{display:grid;place-items:center;min-height:48px;padding:0;border-radius:10px;border:2px solid transparent;background:#0e0817}#boss .icpick button[aria-pressed=true]{border-color:#c77dff;background:#2a1640}
 </style>
 <script>
 // Phones: get the top of the page ready first. The sections far below wait, then join one by one just after the page has loaded.
@@ -350,6 +357,7 @@ if(mouse){
 </details>
 </div>
 </div>
+<div id="offer" hidden><div><strong id="offerh"></strong><p id="offerp"></p></div><button type="button" id="offergo"></button></div>
 <div id="acct" hidden><button type="button" id="login">Log in with Discord</button><p id="loginwhy">Optional. Your discount goes on by itself, and your ticket opens by itself after you pay.</p>
 <p id="hello" hidden><span id="helloname"></span> <button type="button" id="myord">My orders</button> <button type="button" id="logout">Log out</button></p><p id="loginbad" role="alert" hidden>The Discord login didn't work. Please try again.</p></div>
 <p class="small" style="margin-top:20px">Want a boost for another game? <a href="https://discord.gg/Kak6sMFu4h">Ask in our Discord</a>. By paying you agree to the <a href="#terms">order terms</a>.</p>
@@ -463,6 +471,19 @@ if(mouse){
 <p class="small" id="ohelp"></p>
 <button class="close" id="oclose" type="button">Close</button>
 <button type="button" id="olog">Log out</button>
+</dialog>
+<dialog id="offers" aria-labelledby="oftitle">
+<h2 id="oftitle"></h2>
+<p id="ofsub"></p>
+<form id="ofform" novalidate>
+<label for="oftext"><span id="ofl1"></span><textarea id="oftext" rows="3" maxlength="300"></textarea></label>
+<div class="seg"><button id="ofpc" type="button" aria-pressed="false"><span>PC</span></button><button id="ofcon" type="button" aria-pressed="false"><span id="ofcont"></span></button></div>
+<div id="ofpay"><label for="ofprice"><span id="ofl2"></span><input id="ofprice" type="text" inputmode="decimal" maxlength="8" autocomplete="off"></label><select id="ofcur"><option value="GBP">£ GBP</option><option value="EUR">€ EUR</option><option value="USD">$ USD</option></select></div>
+<button id="ofsend" type="submit"></button>
+</form>
+<p id="ofmsg" role="status"></p>
+<div id="ofmine" hidden><h3 id="ofhead"></h3><ul id="oflist"></ul></div>
+<button class="close" id="ofclose" type="button"></button>
 </dialog>
 <div id="recent" role="status" hidden><span id="rtext"></span><small id="rwhen"></small><button type="button" id="rx" >Hide</button></div>
 <div id="veil" hidden></div>
@@ -643,7 +664,7 @@ function draw(){PERBEST=null;editNames();
 function button(text,label,fn){var b=document.createElement("button");b.type="button";b.textContent=text;b.setAttribute("aria-label",label);b.onclick=fn;return b}
 function tooRich(id){if(!CASH[id])return false;var n=CASH[id],k;for(k in CASH)n+=CASH[k]*(basket[k]||0);return n>CASH.money999m}
 function richNote(){$("msg").textContent=t("The most money we do is $1, so you can't add more.",grouped(RICHEST))}
-function change(id,by){return function(){if(busy)return;if(by>0&&tooRich(id))return richNote();var q=Math.max(0,Math.min(id==="skipqueue"?1:MAX,(basket[id]||0)+by));if(q)basket[id]=q;else delete basket[id];save();agree.checked=false;fill();if(!sum().count)sheet.close()}}
+function change(id,by){return function(){if(busy)return;if(by>0&&tooRich(id))return richNote();var q=Math.max(0,Math.min(id==="skipqueue"||/^o_/.test(id)?1:MAX,(basket[id]||0)+by));if(q)basket[id]=q;else delete basket[id];save();agree.checked=false;fill();if(!sum().count)sheet.close()}}
 function save(){try{localStorage.setItem("basket",JSON.stringify(basket))}catch(e){}draw()}
 var shown=0;
 // A sale or code can start or end while the basket is open. Never charge a total the buyer has not seen.
@@ -660,8 +681,9 @@ function fill(){
   $("extra").hidden=!!basket.friend||noFriend()||!!GONE.friend;$("extra").textContent=t("+ Add a Friend for $1",SIGN[cur]+cash(net("friend")));
   $("snote").textContent=notes.join(" ");shown=s.total;$("sprice").textContent=SIGN[cur]+cash(s.total);$("was").textContent=s.full>s.total?SIGN[cur]+cash(s.full):"";$("msg").textContent="";codeNote(s);ready();
 }
+function onlyOffers(s){for(var k=0;k<s.ids.length;k++)if(!/^o_/.test(s.ids[k]))return false;return s.ids.length>0}
 function codeNote(s){var c=live(code)?code:"";$("memhint").hidden=!!c||!!me;$("apply").textContent=t(c?"Remove":"Apply");$("code").readOnly=!!c;$("code").value=c;
-  $("codemsg").textContent=!c?"":PROMOS[c].fix?(fixOff()?t("$1 applied: you save $2. It only works once, so the first person to pay gets it.",c,SIGN[cur]+cash(fixOff())):t("To use $1, add 2,500 Levels and 500 Levels to your basket, or add Mega.",c)):s.full&&s.full===s.total&&saleEnd()?t("80 Levels is always full price, so $1 doesn't apply.",c):!codeWins()?t("You're getting the 20% sale price, which beats $1. Discounts don't add together.",c):s.full>s.total?t("$1 applied: $2% off, you save $3.",c,PROMOS[c].off,SIGN[cur]+cash(s.full-s.total))+(basket.lvl80?" "+t("It doesn't apply to 80 Levels."):""):t("$1 doesn't apply to 80 Levels. Add another boost to use it.",c)}
+  $("codemsg").textContent=!c?"":onlyOffers(s)?t("Discounts don't apply to custom orders."):PROMOS[c].fix?(fixOff()?t("$1 applied: you save $2. It only works once, so the first person to pay gets it.",c,SIGN[cur]+cash(fixOff())):t("To use $1, add 2,500 Levels and 500 Levels to your basket, or add Mega.",c)):s.full&&s.full===s.total&&saleEnd()?t("80 Levels is always full price, so $1 doesn't apply.",c):!codeWins()?t("You're getting the 20% sale price, which beats $1. Discounts don't add together.",c):s.full>s.total?t("$1 applied: $2% off, you save $3.",c,PROMOS[c].off,SIGN[cur]+cash(s.full-s.total))+(basket.lvl80?" "+t("It doesn't apply to 80 Levels."):""):t("$1 doesn't apply to 80 Levels. Add another boost to use it.",c)}
 function useCode(e){e.preventDefault();if(busy)return;
   if(live(code))code="";else{var c=$("code").value.replace(/\s/g,"").toUpperCase();if(!c)return;if(!live(c)){$("codemsg").textContent=Object.prototype.hasOwnProperty.call(PROMOS,c)?t("That code has ended."):t("That code isn't valid.");return}code=c}
   try{localStorage.setItem("code",code)}catch(x){}agree.checked=false;draw();fill()}
@@ -719,7 +741,7 @@ function checkout(s){
 var API="https://blazer-shop-helper.blazer-shop-helper.workers.dev",me=null,tok="",claiming="";
 function whose(x){var g=me?giftName():"",y=me?"u:"+me.id+"|"+(g?"g:"+g+"|":"")+x:x;if(y.length<127)return y;y=me?"u:"+me.id+"|"+x:x;return y.length<127?y:x} // the bot only opens a ticket by itself when the payment says whose it is
 function readLogin(x){try{var d=JSON.parse(decodeURIComponent(escape(atob(x.split(".")[0].replace(/-/g,"+").replace(/_/g,"/")))));if(/^\d{15,21}$/.test(d.id)&&d.exp>new Date().getTime()){me=d;tok=x;return true}}catch(e){}return false}
-function logout(){me=null;tok="";try{localStorage.removeItem("login");localStorage.removeItem("mine");localStorage.removeItem("nodeal")}catch(e){}if(/^(BACK|INVITE|REWARD|GHOST)/.test(code)){code="";try{localStorage.removeItem("code")}catch(e){}}if(RAWALL)mineShow(RAWALL,EDITRAW);drawLogin();draw()}
+function logout(){me=null;tok="";try{localStorage.removeItem("login");localStorage.removeItem("mine");localStorage.removeItem("nodeal")}catch(e){}if(/^(BACK|INVITE|REWARD|GHOST)/.test(code)){code="";try{localStorage.removeItem("code")}catch(e){}}if(typeof offersSet==="function")offersSet([]);if(RAWALL)mineShow(RAWALL,EDITRAW);drawLogin();draw()}
 function giftName(){var v=$("giftname").value.trim().toLowerCase().replace(/^@/,"");return me&&$("giftq").checked&&/^[a-z0-9_.]{2,32}$/.test(v)?v:""}
 function giftBad(x){if(!me||!$("giftq").checked)return "";var g=giftName();if(!g)return "Please type your friend's Discord username, or untick the gift box.";return ("u:"+me.id+"|g:"+g+"|"+x).length<127?"":"That's too many different items for one gift. Please gift fewer at once."}
 function giftDraw(){var ng=noGift();$("giftbox").hidden=!me||ng;if(!me||ng)$("giftq").checked=false;$("giftin").hidden=!$("giftq").checked;$("giftl").lastChild.textContent=t("🎁 This is a gift for a friend");$("giftname").placeholder=t("Friend's Discord username");$("giftname").setAttribute("aria-label",t("Friend's Discord username"));$("gifthelp").textContent=t("They need to be in our Discord. After you pay, they're added to your ticket and staff boost their account.")}
@@ -748,7 +770,7 @@ function paid(r){
   var cap=null;try{cap=r.purchase_units[0].payments.captures[0]}catch(e){}
   var ok=cap&&cap.status==="COMPLETED";if(cap&&(cap.status==="DECLINED"||cap.status==="FAILED")){stopped("declined");return fail("That payment was declined. You can try another card.")}inpay=false;if(!ok)stopped("being-checked");
   $("dtitle").textContent=t(ok?"Payment received":"Payment being checked by PayPal");$("txn").textContent=cap?cap.id:r.id;try{localStorage.setItem("lastpay",JSON.stringify({id:cap?cap.id:r.id,at:new Date().getTime(),who:me?me.id:""}))}catch(e){}lastDraw();
-  if(ok)tally("4-paid","Paid in the basket");if(/^(INVITE|REWARD|GHOST|FIRST500)/.test(code)&&codeWins()){code="";try{localStorage.removeItem("mine");localStorage.removeItem("code")}catch(e){}}basket={};save();$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");finishPay(cap?cap.id:r.id,ok,true);
+  if(ok)tally("4-paid","Paid in the basket");if(/^(INVITE|REWARD|GHOST|FIRST500)/.test(code)&&codeWins()){code="";try{localStorage.removeItem("mine");localStorage.removeItem("code")}catch(e){}}offersPaid();basket={};save();$("shopping").hidden=true;$("done").hidden=false;$("close").textContent=t("Close");finishPay(cap?cap.id:r.id,ok,true);
 }
 function pick(c){return function(){if(busy)return;cur=c;try{localStorage.setItem("cur",c)}catch(e){}draw()}}
 for(i=0;i<CODES.length;i++)$(CODES[i].toLowerCase()).onclick=pick(CODES[i]);
@@ -769,7 +791,22 @@ function mineCard(p){var a=document.createElement("a"),nm=document.createElement
   a.className="item";a.href="#";a.setAttribute("data-id",p.id);a.setAttribute("data-mine","1");nm.className="name";st.textContent=p.name;nm.appendChild(st);
   if(p.desc){var sm=document.createElement("small");sm.textContent=p.desc;nm.appendChild(sm)}pr.className="price";g.className="go";g.textContent=t("Add");
   a.appendChild(nm);a.appendChild(pr);a.appendChild(g);a.onclick=add;return a}
-function mineSection(cat){var d=document.querySelector('details.cat[id="'+cat+'"]');if(d)return d;/* not $(): the level helper's note is also id "pconly" */d=document.createElement("details");d.id=cat;d.className="cat";var s=document.createElement("summary"),sp=document.createElement("span");sp.textContent=t("More");s.appendChild(sp);d.appendChild(s);var ex=$("extras");ex.parentNode.insertBefore(d,ex.nextSibling);return d}
+// The owner's own sections (24 Dec 2026): a name and a picture, a ready-made one from ICONS or their own. See tiktok-shop/source/offers.js.
+var OWNCATS=[],ICONS={ghost:["#e9dcff","M5 21V11a7 7 0 0 1 14 0v10l-2.500-2-2.200 2-2.300-2-2.300 2-2.200-2zM9.500 11h.01M14.500 11h.01"],gift:["#ff7ad9","M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1.500C6 7 9 7 12 7zM12 7c2-4 6-4 6-1.500C18 7 15 7 12 7z"],star:["#ffc83d","M12 3l2.700 5.800 6.300.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z"],fire:["#ff8a65","M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-2 1-3.500 2-4.500.5 1.500 1.500 2 2 2C10 8 10 6 12 3z"],bolt:["#ffe14d","M13 2L5 14h6l-1 8 8-12h-6z"],crown:["#ffc83d","M3 8l4.500 4L12 5l4.500 7L21 8l-2 10H5z"],trophy:["#ff8a65","M8 3h8v6a4 4 0 0 1-8 0zM8 5H4c0 3 1.500 5 4 5M16 5h4c0 3-1.500 5-4 5M12 13v4M8 21h8M9.500 21c0-2 1-4 2.500-4s2.500 2 2.500 4"],gem:["#4db8ff","M6 4h12l4 6-10 11L2 10zM2 10h20M9 10l3 11 3-11M9 10l2-6M15 10l-2-6"],coin:["#ffc83d","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM14.800 9.500c-.4-1.200-1.400-1.800-2.800-1.800-1.600 0-2.700.8-2.700 2.100 0 2.900 5.600 1.500 5.600 4.300 0 1.400-1.300 2.200-2.900 2.200-1.500 0-2.500-.6-3-1.800M12 6v12"],skull:["#e9dcff","M5 11a7 7 0 0 1 14 0c0 2.500-1 4-2.500 5v4h-9v-4C6 15 5 13.500 5 11zM9.500 11h.01M14.500 11h.01M10.500 20v-2.500M13.500 20v-2.500"],heart:["#ff6b8a","M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"],rocket:["#c77dff","M12 3c4 3 5 7 4.500 12h-9C7 10 8 6 12 3zM7.500 11L4 15v4l4-2M16.500 11l3.500 4v4l-4-2M12 10h.01M10 18v3M14 18v3"],pad:["#3ddc84","M7 8h10a5 5 0 0 1 4.500 7l-1 2.500a2 2 0 0 1-3.300.6L15 16H9l-2.200 2.100a2 2 0 0 1-3.300-.6l-1-2.500A5 5 0 0 1 7 8zM8 10.500v3M6.500 12h3M15.500 11h.01M17.500 13h.01"],clock:["#4db8ff","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3.500 2"],shield:["#3ddc84","M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5"],target:["#ff6b8a","M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 12h.01"],tag:["#7df0c4","M3 12V4h8l10 10-8 8zM7.500 8.500h.01"],calendar:["#4db8ff","M4 6h16v15H4zM4 10.500h16M8 3v5M16 3v5"],moon:["#ffe3a3","M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"],candle:["#ffb86b","M9 10h6v11H9zM12 10V8M12 8c-2-1.500-1-3.500 0-5 1 1.500 2 3.500 0 5zM6 21h12"],house:["#c77dff","M3 11l9-8 9 8M5 10v11h14V10M10 21v-6h4v6"],eye:["#7df0c4","M2 12s4-6.500 10-6.500S22 12 22 12s-4 6.500-10 6.500S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"],snow:["#8fdcff","M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9M9.500 4.500L12 7l2.500-2.500M9.500 19.500L12 17l2.500 2.500"],tree:["#3ddc84","M12 3l5 6h-3l4 5h-3l4 5H5l4-5H6l4-5H7zM12 19v3"]};
+function catIcon(c){var i=document.createElement("i");if(c.pic&&/^data:image\/(png|jpeg|webp);base64,/.test(c.pic)){i.className="ic pic";var m=document.createElement("img");m.src=c.pic;m.alt="";i.appendChild(m);return i}
+  var x=has(ICONS,c.icon)?ICONS[c.icon]:ICONS.star;i.className="ic";i.style.color=x[0];i.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+x[1]+'"/></svg>';return i}
+function ownCat(id){for(var k=0;k<OWNCATS.length;k++)if(OWNCATS[k].id===id)return OWNCATS[k];return null}
+function catList(){var o={},k;for(k in CATNAMES)o[k]=CATNAMES[k];for(k=0;k<OWNCATS.length;k++)o[OWNCATS[k].id]=OWNCATS[k].name;return o}
+// Store products moved to another section go back to where they were built, in their first order, before everything is placed again.
+var strayed=false;
+function rowsHome(){if(!strayed)return;strayed=false;for(var k=0;k<HOMES.length;k++)HOMES[k].home.appendChild(HOMES[k].row)}
+function rowsPlace(){for(var k=0;k<HOMES.length;k++){var e=EDITRAW[HOMES[k].id];if(e&&e.cat&&e.cat!==HOMES[k].home.id){mineSection(e.cat).appendChild(HOMES[k].row);strayed=true}}}
+var HOMES=[];
+function catsDraw(){var open={},k,old=document.querySelectorAll("details.cat[data-own]"),ex=$("extras"),first=document.querySelector("details.cat:not([data-own])"),after=ex;
+  for(k=0;k<old.length;k++){open[old[k].id]=old[k].open;old[k].parentNode.removeChild(old[k])}
+  for(k=0;k<OWNCATS.length;k++){var c=OWNCATS[k],d=document.createElement("details"),s=document.createElement("summary"),n=document.createElement("span");d.id=c.id;d.className="cat";d.setAttribute("data-own","1");d.open=!!open[c.id];n.textContent=c.name;s.appendChild(catIcon(c));s.appendChild(n);d.appendChild(s);
+    if(c.top)first.parentNode.insertBefore(d,first);else{after.parentNode.insertBefore(d,after.nextSibling);after=d}}}
+function mineSection(cat){if(/^cat_/.test(cat)&&!ownCat(cat))cat="more";var d=document.querySelector('details.cat[id="'+cat+'"]');if(d)return d;/* not $(): the level helper's note is also id "pconly" */d=document.createElement("details");d.id=cat;d.className="cat";var s=document.createElement("summary"),sp=document.createElement("span");sp.textContent=t("More");s.appendChild(sp);d.appendChild(s);var ex=$("extras");ex.parentNode.insertBefore(d,ex.nextSibling);return d}
 // The owner's changes to the store's own products (edits, from the helper): new prices, name, short line, gift option.
 // ORIG is each card as built, read before the language picker runs. A changed price drops the fixed PayPal link (basket only).
 // Deleted store products (owner asked, 21 Dec 2026): each is an "off" entry "c_gone_<id>" in the same list, so it can be brought back.
@@ -783,7 +820,7 @@ function zeroMark(id){return {id:/^c_/.test(id)?"c_gone_z_"+testKey(id).toLowerC
 function zeroSet(id,on){var m=zeroMark(id);TOMBS=TOMBS.filter(function(x){return x.id!==m.id});if(on)TOMBS.push(m)}
 var ORIG={},EDITS={},TOUCHED={},NOGIFT={},NOFRIEND={},GONE={},TOMBS=[];
 function origGrab(){for(var k=0;k<rows.length;k++){var id=rows[k].getAttribute("data-id"),st=rows[k].querySelector("strong"),sm=rows[k].querySelector("small");if(!LINKS[id]||id==="ownertest"||rows[k].getAttribute("data-mine"))continue;
-  rows[k]._o={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:""};ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
+  var hm=rows[k].parentNode;if(hm&&/(^| )cat( |$)/.test(hm.className))HOMES.push({row:rows[k],home:hm,id:id});rows[k]._o={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:""};ORIG[id]={name:st?st.textContent:LINKS[id].name,desc:sm?sm.textContent:"",GBP:LINKS[id].GBP.price,USD:LINKS[id].USD.price,EUR:LINKS[id].EUR.price,link:{GBP:LINKS[id].GBP.link,USD:LINKS[id].USD.link,EUR:LINKS[id].EUR.link}}}}
 // Scheduled price rises: the same as commands/price-rises.js (owner chose 19 Dec 2026). Every product up 15% from
 // 5 Jan 2027 00:00 UK. New price = pence × (100 + pct) / 100, rounded. The owner's own price (Manage products) wins; a new name alone doesn't stop the rise.
 // 22 Dec 2026: 80 Levels, 5,000 Levels and the bundles were already matched to the owner's new level prices, so they stay out (skip).
@@ -812,20 +849,22 @@ function noFriend(){for(var id in basket)if(NOFRIEND&&NOFRIEND[id])return true;r
 function counts(){var cats=document.querySelectorAll("details.cat");for(var k=0;k<cats.length;k++){var its=cats[k].querySelectorAll(".item"),n=0,g,sm=cats[k].querySelector("summary small");
   for(g=0;g<its.length;g++)if(its[g].style.display!=="none")n++;
   if(!sm)sm=cats[k].querySelector("summary").appendChild(document.createElement("small"));
-  sm.textContent=n===1?t("1 option"):t(n+" options");cats[k].style.display=n?"":"none"}}
-function mineShow(all,edits){
+  var mt=!n&&cats[k].hasAttribute("data-own")&&isBoss();sm.textContent=mt?"Empty, so only you see it":n===1?t("1 option"):t(n+" options");cats[k].style.display=n||mt?"":"none"}}
+function mineShow(all,edits,cats){
+  if(Array.isArray(cats))OWNCATS=cats;
   var list=[],g;RAWALL=all;GONE={};ZERO={};TOMBS=[];ONAME=null;for(g=0;g<all.length;g++){if(/^c_gone_/.test(all[g].id)){TOMBS.push(all[g]);if(all[g].desc==="zero"){var zi=/^c_gone_z_/.test(all[g].id)?all[g].name:all[g].id.slice(7);ZERO[zi]=1;if(!isBoss()&&!/^c_/.test(zi))GONE[zi]="hidden"}else GONE[all[g].id.slice(7)]=all[g].desc==="hidden"?"hidden":1}else list.push(all[g])}
   for(g=0;g<HIDE0.length;g++)if(!GONE[HIDE0[g]]&&!ZERO[HIDE0[g]]&&!(edits||{})[HIDE0[g]])GONE[HIDE0[g]]="hidden";
   var k,olds=document.querySelectorAll(".item[data-mine]");for(k=0;k<olds.length;k++)olds[k].parentNode.removeChild(olds[k]);
-  editApply(edits||{});if(isBoss())for(k in ZERO)if(LINKS[k]&&ORIG[k])for(var zc in {GBP:1,USD:1,EUR:1}){LINKS[k][zc].price="0.00";LINKS[k][zc].link="#"}
+  rowsHome();editApply(edits||{});if(isBoss())for(k in ZERO)if(LINKS[k]&&ORIG[k])for(var zc in {GBP:1,USD:1,EUR:1}){LINKS[k][zc].price="0.00";LINKS[k][zc].link="#"}
   for(k=0;k<MINE.length;k++){delete LINKS[MINE[k].id];delete NO_CODE[MINE[k].id]}
   var more=document.querySelector('details.cat[id="more"]');MINE=list;if(more&&!list.some(function(p){return p.cat==="more"&&!p.off}))more.parentNode.removeChild(more);
+  catsDraw();rowsPlace();
   for(k=0;k<list.length;k++){var p=list[k],z0=!!ZERO[p.id]&&p.off&&isBoss();if(p.off&&!z0)continue;LINKS[p.id]={name:p.name,GBP:{price:z0?"0.00":p.GBP,link:"#"},USD:{price:z0?"0.00":p.USD,link:"#"},EUR:{price:z0?"0.00":p.EUR,link:"#"},pc:p.pc};if(!p.deal)NO_CODE[p.id]=1;if(p.nogift)NOGIFT[p.id]=1;if(p.nofriend)NOFRIEND[p.id]=1;mineSection(p.cat).appendChild(mineCard(p))}
   try{var old=JSON.parse(localStorage.getItem("basket")||"{}");for(var o in old)if(/^c_/.test(o)&&LINKS[o]&&!basket[o]&&old[o]>0)basket[o]=Math.min(MAX,Math.floor(old[o]))}catch(e){}
   for(var b in basket)if(!LINKS[b]||GONE[b])delete basket[b];
   rows=document.querySelectorAll(".item");draw();bossDraw();
   if(sheet.open&&!busy&&!$("shopping").hidden){if(sum().count)fill();else sheet.close()}}
-function mineLoad(){if(!sheet.showModal||!window.fetch)return;fetch(API+"/products").then(function(r){return r.json()}).then(function(d){if(d&&Array.isArray(d.products))mineShow(d.products,d.edits)}).then(null,function(){})}
+function mineLoad(){if(!sheet.showModal||!window.fetch)return;fetch(API+"/products").then(function(r){return r.json()}).then(function(d){if(d&&Array.isArray(d.products))mineShow(d.products,d.edits,d.cats||[])}).then(null,function(){})}
 // The owners' numbers: visits, baskets and payments. The bot counts them and only answers the owners (commands/site-numbers.js).
 var numsAsk=0;
 function numsDraw(on){var b=$("numsbtn"),d=$("nums"),top;if(!on){if(b)b.hidden=true;if(d){d.innerHTML="";if(d.open)d.close()}return}
@@ -867,11 +906,12 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
   var list=bossEl("div","margin-bottom:14px");
   if(!MINE.length)list.appendChild(bossEl("p","opacity:.6;margin:0","No products added yet."));
   for(k=0;k<MINE.length;k++)(function(p){var r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d"+(p.off?";opacity:.5":""));
-    var zr=!!ZERO[p.id]&&p.off;r.appendChild(bossEl("span","flex:1",p.name+" · £"+(zr?"0.00":p.GBP)+" · "+(CATNAMES[p.cat]||p.cat)+(zr?" (test, only you)":p.off?" (hidden)":"")));
+    var zr=!!ZERO[p.id]&&p.off;r.appendChild(bossEl("span","flex:1",p.name+" · £"+(zr?"0.00":p.GBP)+" · "+(catList()[p.cat]||CATNAMES.more)+(zr?" (test, only you)":p.off?" (hidden)":"")));
     var e=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:#3a2356;color:#fff;cursor:pointer","Edit");e.type="button";e.onclick=function(){bossEdit=p.id;bossFill()};r.appendChild(e);
     var h=bossEl("button","padding:5px 10px;border-radius:8px;border:0;background:"+(p.off?"#1f6b3a":"#6b1f2e")+";color:#fff;cursor:pointer",zr?"End test":p.off?"Show":"Hide");h.type="button";h.onclick=function(){if(p.off&&Number(p.GBP)>=NOPRICE){bossEdit=p.id;bossFill();$("bmsg").textContent="Put a real price first, then save.";return}zeroSet(p.id,false);bossSave(MINE.map(function(x){return x.id===p.id?bossCopy(x,{off:!p.off}):x}))};r.appendChild(h);
     r.appendChild(bossDel(p.name,function(){if(bossEdit===p.id)bossEdit="";zeroSet(p.id,false);bossSave(MINE.filter(function(x){return x.id!==p.id}),null,bossEdit)}));
     list.appendChild(r)})(MINE[k]);
+  secFill(d,inp);
   d.appendChild(bossEl("h4","margin:14px 0 6px","Products you added"));d.appendChild(list);
   // The store's own products: change the title, short line, prices or gift option, hide one, or delete one (it can be brought back).
   var stock=!!bossEdit&&!/^c_/.test(bossEdit)&&!!ORIG[bossEdit];
@@ -893,6 +933,7 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
     field("Price in £ (was £"+o0.GBP+"). £0.00 = test, only you can see it","bgbp",ZERO[bossEdit]?"0.00":e0.GBP||o0.GBP,"number").step="0.01";
     field("Price in $ (was $"+o0.USD+")","busd",e0.USD||o0.USD,"number").step="0.01";
     field("Price in € (was €"+o0.EUR+")","beur",e0.EUR||o0.EUR,"number").step="0.01";
+    d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85","Section"));var sel0=bossEl("select",inp);sel0.id="bcat";secOpts(sel0,EDITRAW[bossEdit]&&EDITRAW[bossEdit].cat||homeOf(bossEdit));d.appendChild(sel0);
     tick("bgift","Show the \"gift for a friend\" option when this is in the basket",!e0.nogift);
     tick("bfriend","Show the \"+ Add a Friend\" offer when this is in the basket",!e0.nofriend);
     var m0=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");m0.id="bmsg";d.appendChild(m0);
@@ -906,7 +947,7 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
   function field(label,id,val,type){d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85",label));var i=bossEl("input",inp);i.id=id;i.type=type||"text";if(val!==undefined&&val!==null)i.value=val;d.appendChild(i);return i}
   field("Title (shown on the card and the order)","bname",was&&was.name).maxLength=60;
   field("Short line under the name (optional)","bdesc",was&&was.desc).maxLength=90;
-  d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85","Section"));var sel=bossEl("select",inp);sel.id="bcat";for(var c in CATNAMES){var o=bossEl("option","",CATNAMES[c]);o.value=c;sel.appendChild(o)}sel.value=was?was.cat:"more";d.appendChild(sel);
+  d.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85","Section"));var sel=bossEl("select",inp);sel.id="bcat";secOpts(sel,was?was.cat:catNew||"more");d.appendChild(sel);
   var nop=!!was&&Number(was.GBP)>=NOPRICE,gb=field("Price in £. £0.00 = test, only you can see it","bgbp",was&&(ZERO[was.id]&&was.off?"0.00":was.GBP),"number");gb.step="0.01";gb.min="0";
   var us=field("Price in $ (filled in from £ if empty)","busd",was&&!nop?was.USD:null,"number");us.step="0.01";var eu=field("Price in € (filled in from £ if empty)","beur",was&&!nop?was.EUR:null,"number");eu.step="0.01";
   function tick(id,label,on){var l=bossEl("label","display:flex;gap:8px;align-items:center;margin:4px 0"),x=bossEl("input");x.type="checkbox";x.id=id;x.checked=!!on;l.appendChild(x);l.appendChild(document.createTextNode(label));d.appendChild(l)}
@@ -917,6 +958,40 @@ function bossFill(){var d=$("boss"),k;d.innerHTML="";var inp="width:100%;box-siz
   if(was){var nw=bossEl("button","padding:9px 16px;border-radius:10px;border:1px solid #4a2d6b;background:transparent;color:#fff;cursor:pointer","New product instead");nw.type="button";nw.onclick=function(){bossEdit="";bossFill()};row.appendChild(nw)}
   var sv=bossEl("button","padding:9px 16px;border-radius:10px;border:0;background:#9b4dff;color:#fff;cursor:pointer;font-weight:600",was?"Save changes":"Add product");sv.type="button";sv.onclick=bossAdd;
   row.appendChild(cl);row.appendChild(sv);d.appendChild(row)}
+// "Your sections" in the owners' panel: make one, pick a ready-made picture or their own, move it up, change it or delete it.
+var catEdit="",catNew="",catDraft=null;
+function homeOf(id){for(var k=0;k<HOMES.length;k++)if(HOMES[k].id===id)return HOMES[k].home.id;return "more"}
+function secOpts(sel,now){var o,k,all=catList();for(k in all){o=bossEl("option","",all[k]);o.value=k;sel.appendChild(o)}sel.value=has(all,now)?now:"more"}
+function secBtn(text,css,fn){var b=bossEl("button","padding:5px 10px;border-radius:8px;border:0;color:#fff;cursor:pointer;background:"+css,text);b.type="button";b.onclick=fn;return b}
+function secFill(d,inp){d.appendChild(bossEl("h4","margin:14px 0 6px","Your sections"));
+  if(!OWNCATS.length)d.appendChild(bossEl("p","opacity:.6;margin:0 0 8px","None yet. Make one, then pick it when you add or edit a product."));
+  OWNCATS.forEach(function(c,k){var r=bossEl("div","display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #2a1a3d");r.appendChild(catIcon(c));r.appendChild(bossEl("span","flex:1",c.name+(c.top?" (at the top)":"")));
+    if(k){var u=secBtn("↑","#3a2356",function(){var n=OWNCATS.slice();n.splice(k-1,0,n.splice(k,1)[0]);secSave({cats:n})});u.setAttribute("aria-label","Move "+c.name+" up");r.appendChild(u)}
+    r.appendChild(secBtn("Edit","#3a2356",function(){catEdit=c.id;catDraft=null;bossFill();$("cname").focus()}));
+    r.appendChild(bossDel(c.name,function(){if(catNew===c.id)catNew="";if(catEdit===c.id)catEdit="";var ed={},x;for(x in EDITRAW){ed[x]=bossCopy(EDITRAW[x],{});if(ed[x].cat===c.id)delete ed[x].cat}
+      secSave({cats:OWNCATS.filter(function(y){return y.id!==c.id}),products:MINE.concat(TOMBS).map(function(p){return p.cat===c.id?bossCopy(p,{cat:"more"}):p}),edits:ed},"Deleted. Its products went back to their old section, or to More.")}));d.appendChild(r)});
+  var m=bossEl("p","min-height:1.2em;color:#ff9db0;margin:8px 0");m.id="cmsg";
+  if(!catEdit){d.appendChild(m);d.appendChild(secBtn("+ New section","#9b4dff",function(){catEdit="new";catDraft=null;bossFill();$("cname").focus()}));return}
+  var c0=ownCat(catEdit)||{name:"",icon:"ghost",pic:"",top:false};if(!catDraft)catDraft={icon:c0.icon||"ghost",pic:c0.pic||""};
+  var box=bossEl("div","margin:10px 0;padding:14px;border:1px solid #4a2d6b;border-radius:12px");d.appendChild(box);
+  function lab(x){box.appendChild(bossEl("label","display:block;font-size:.85em;opacity:.85;padding:0",x))}
+  box.appendChild(bossEl("strong","display:block;margin-bottom:10px",catEdit==="new"?"New section":"Change "+c0.name));
+  lab("Name");var nm=bossEl("input",inp);nm.id="cname";nm.maxLength=40;nm.value=c0.name;box.appendChild(nm);
+  lab("Pick a picture");var grid=bossEl("div");grid.className="icpick";box.appendChild(grid);
+  function paint(){grid.innerHTML="";for(var i in ICONS)(function(i){var b=bossEl("button");b.type="button";b.setAttribute("aria-label",i);b.setAttribute("aria-pressed",!catDraft.pic&&catDraft.icon===i);b.appendChild(catIcon({icon:i}));b.onclick=function(){catDraft.icon=i;catDraft.pic="";paint()};grid.appendChild(b)})(i);
+    if(catDraft.pic){var p=bossEl("button");p.type="button";p.setAttribute("aria-label","Your own picture");p.setAttribute("aria-pressed","true");p.appendChild(catIcon(catDraft));grid.appendChild(p)}}
+  paint();lab("Or use your own picture");var f=bossEl("input",inp);f.type="file";f.accept="image/*";f.id="cfile";f.onchange=function(){if(f.files[0])shrink(f.files[0],function(x){if(!x){$("cmsg").textContent="That picture didn't work. Try a JPG or PNG.";return}$("cmsg").textContent="";catDraft.pic=x;paint()})};box.appendChild(f);
+  var tl=bossEl("label","display:flex;gap:8px;align-items:center;margin:4px 0;padding:0"),tb=bossEl("input");tb.type="checkbox";tb.id="ctop";tb.checked=!!c0.top;tl.appendChild(tb);tl.appendChild(document.createTextNode("Show it at the top, above Level boosts"));box.appendChild(tl);
+  box.appendChild(m);var r1=bossEl("div","display:flex;gap:10px;justify-content:flex-end");r1.appendChild(secBtn("Cancel","#3a2356",function(){catEdit="";catDraft=null;bossFill()}));
+  r1.appendChild(secBtn(catEdit==="new"?"Make section":"Save section","#9b4dff",function(){var name=nm.value.replace(/\s+/g," ").trim(),all=catList(),x;if(name.length<2)return m.textContent="Give it a name.";
+    for(x in all)if(x!==catEdit&&all[x].toLowerCase()===name.toLowerCase())return m.textContent="There's already a section called that.";
+    if(catEdit==="new"&&OWNCATS.length>=20)return m.textContent="You can have up to 20 sections.";
+    var id=catEdit;if(id==="new"){var base="cat_"+(name.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,18)||"section"),n=1;id=base;while(ownCat(id))id=base+"_"+(++n);catNew=id}
+    var one={id:id,name:name,icon:catDraft.icon,pic:catDraft.pic,top:tb.checked},was=ownCat(id);
+    secSave({cats:was?OWNCATS.map(function(y){return y.id===id?one:y}):OWNCATS.concat([one])},was?"Saved.":"Made it. Customers see it once a product is in it: pick it under Section below.",true)}));box.appendChild(r1)}
+function secSave(body,say,shut){$("cmsg").textContent="Saving…";ask("/products",body).then(function(r){if(!Array.isArray(r.cats))throw new Error("old");if(shut){catEdit="";catDraft=null}mineShow(r.products||[],r.edits||{},r.cats);var y=$("boss").scrollTop;bossFill();$("boss").scrollTop=y;$("cmsg").style.color="#8be0a4";$("cmsg").textContent=say||"Saved."},function(){$("cmsg").textContent="That didn't save. Please try again."}).then(null,function(){$("cmsg").textContent="That didn't save. Please try again."})}
+// The owner's picture is cut to a small square here, so the page stays quick. done("") means it couldn't be read.
+function shrink(file,done){var url=URL.createObjectURL(file),im=new Image();im.onerror=function(){URL.revokeObjectURL(url);done("")};im.onload=function(){try{var s=Math.min(im.width,im.height),c=document.createElement("canvas"),g=c.getContext("2d"),q=.86,out;c.width=c.height=96;g.imageSmoothingQuality="high";g.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);out=c.toDataURL("image/webp",q);while(out.length>20000&&q>.3){q-=.14;out=c.toDataURL("image/jpeg",q)}URL.revokeObjectURL(url);done(out.length>24000?"":out)}catch(e){done("")}};im.src=url}
 function bossCopy(x,more){var y={},k;for(k in x)y[k]=x[k];for(k in more)y[k]=more[k];return y}
 function bossAdd(){var name=$("bname").value.replace(/\s+/g," ").trim(),zero=$("bgbp").value.trim()!==""&&Number($("bgbp").value)===0,w0=MINE.filter(function(x){return x.id===bossEdit})[0],g=zero?(w0?Number(w0.GBP):NOPRICE):Number($("bgbp").value),u=zero?(w0?Number(w0.USD):NOPRICE):Number($("busd").value)||Math.round(g*132)/100,e=zero?(w0?Number(w0.EUR):NOPRICE):Number($("beur").value)||Math.round(g*115)/100;
   if(name.length<2)return $("bmsg").textContent="Give it a name.";if(!(g>=0.01&&g<=5000))return $("bmsg").textContent="Put a £ price up to 5000, or 0.00 to test it yourself.";if(!(u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Check the $ and € prices.";
@@ -927,11 +1002,11 @@ function bossStock(){var o=ORIG[bossEdit],name=$("bname").value.replace(/\s+/g,"
   if(name===o.name)name="";
   if(name&&name.length<2)return $("bmsg").textContent="Make the name at least 2 letters, or leave it empty.";
   if(!(g>=0.01&&g<=5000&&u>=0.01&&u<=5000&&e>=0.01&&e<=5000))return $("bmsg").textContent="Put prices up to 5000, or £0.00 to test it yourself.";
-  var next=bossCopy(EDITRAW,{}),same=!name&&!desc&&$("bgift").checked&&$("bfriend").checked&&g===Number(o.GBP)&&u===Number(o.USD)&&e===Number(o.EUR);
-  if(same)delete next[bossEdit];else next[bossEdit]={name:name,desc:desc,GBP:g,USD:u,EUR:e,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked};
+  var cat=$("bcat").value;if(cat===homeOf(bossEdit))cat="";var next=bossCopy(EDITRAW,{}),same=!name&&!desc&&!cat&&$("bgift").checked&&$("bfriend").checked&&g===Number(o.GBP)&&u===Number(o.USD)&&e===Number(o.EUR);
+  if(same)delete next[bossEdit];else next[bossEdit]={name:name,desc:desc,GBP:g,USD:u,EUR:e,nogift:!$("bgift").checked,nofriend:!$("bfriend").checked};if(!same&&cat)next[bossEdit].cat=cat;
   var keep=bossEdit;if(zero||ZERO[keep])zeroSet(keep,zero);bossSave(MINE,next,keep)}
 function bossSave(list,edits,keep){if($("bmsg"))$("bmsg").textContent="Saving…";
-  ask("/products",{products:list.concat(TOMBS),edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{});bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent=keep&&ZERO[keep]?"Saved. It's £0.00 for you only. Customers can't see it until you put a real price back.":"Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again.";mineLoad()})}
+  ask("/products",{products:list.concat(TOMBS),edits:edits||EDITRAW}).then(function(r){bossEdit=keep||"";mineShow(r.products||[],r.edits||{},r.cats);bossFill();$("bmsg").style.color="#8be0a4";$("bmsg").textContent=keep&&ZERO[keep]?"Saved. It's £0.00 for you only. Customers can't see it until you put a real price back.":"Saved. It's live on the store now."},function(e){if($("bmsg"))$("bmsg").textContent=String(e.message)==="403"?"Only the owners can change products.":String(e.message)==="400"?"Something in the form isn't right. Check the name and prices.":"That didn't save. Please try again.";mineLoad()})}
 origGrab();editApply({});draw();mineLoad();
 // Shortcuts open the section before the page jumps to it
 var jump=document.querySelectorAll(".jump a");for(i=0;i<jump.length;i++)jump[i].onclick=function(){var d=$(this.getAttribute("href").slice(1));if(d)d.open=true};
@@ -1191,6 +1266,42 @@ $("login3").onclick=function(){if(me)openOrders();else $("login").onclick()};$("
   else{try{x=localStorage.getItem("login")||""}catch(e){}if(x)readLogin(x)}
   drawLogin();onlang.push(drawLogin);deal();
 })();
+// Custom orders (owner asked, 24 Dec 2026): say what you want and the price you want to pay, and the owner accepts or denies it on Discord.
+// Accepted ones become a basket item "o_<number>" for that Discord account only. The bot checks the price (commands/site-offers.js).
+var OFFERS=[],ofPlay="",ofBusy=false,ofSay="",ofGood=false;
+(function(){var x={"Want something else?":["Wil je iets anders?","Du willst etwas anderes?","Tu veux autre chose ?","¿Quieres otra cosa?"],"Tell us what you need and the price you want to pay. We'll accept it or say no.":["Vertel ons wat je nodig hebt en wat je wilt betalen. Wij zeggen ja of nee.","Sag uns, was du brauchst und was du zahlen möchtest. Wir nehmen an oder lehnen ab.","Dis-nous ce qu'il te faut et le prix que tu veux payer. On accepte ou on refuse.","Dinos qué necesitas y el precio que quieres pagar. Lo aceptamos o no."],"Make an offer":["Doe een bod","Angebot machen","Faire une offre","Hacer una oferta"],"Your offer was accepted!":["Je bod is geaccepteerd!","Dein Angebot wurde angenommen!","Ton offre a été acceptée !","¡Tu oferta fue aceptada!"],"Add it to your basket to pay the price you asked for.":["Voeg het toe aan je mandje en betaal de prijs die je vroeg.","Leg es in den Warenkorb und zahle deinen Preis.","Ajoute-la au panier pour payer le prix demandé.","Añádela a la cesta para pagar el precio que pediste."],"See my offers":["Mijn biedingen","Meine Angebote","Voir mes offres","Ver mis ofertas"],"Custom order":["Bestelling op maat","Individuelle Bestellung","Commande sur mesure","Pedido personalizado"],"For Phasmophobia boosts. We'll answer here and on Discord. You only pay if we accept.":["Voor Phasmophobia-boosts. We antwoorden hier en op Discord. Je betaalt alleen als we accepteren.","Für Phasmophobia-Boosts. Wir antworten hier und auf Discord. Du zahlst nur, wenn wir annehmen.","Pour les boosts Phasmophobia. On répond ici et sur Discord. Tu ne paies que si on accepte.","Para boosts de Phasmophobia. Respondemos aquí y en Discord. Solo pagas si aceptamos."],"What do you want?":["Wat wil je?","Was möchtest du?","Que veux-tu ?","¿Qué quieres?"],"Like: 350 Levels and 2 Event Boards":["Bijvoorbeeld: 350 levels en 2 eventborden","Zum Beispiel: 350 Level und 2 Event-Boards","Par exemple : 350 niveaux et 2 tableaux d'événement","Por ejemplo: 350 niveles y 2 tableros de evento"],"The price you want to pay":["De prijs die je wilt betalen","Der Preis, den du zahlen möchtest","Le prix que tu veux payer","El precio que quieres pagar"],"Send my offer":["Bod versturen","Angebot senden","Envoyer mon offre","Enviar mi oferta"],"Log in with Discord to send it":["Log in met Discord om te versturen","Zum Senden mit Discord anmelden","Connecte-toi avec Discord pour l'envoyer","Inicia sesión con Discord para enviarla"],"Tell us a bit more about what you want.":["Vertel iets meer over wat je wilt.","Beschreib etwas genauer, was du möchtest.","Précise un peu ce que tu veux.","Cuéntanos un poco más qué quieres."],"Choose what you play on.":["Kies waarop je speelt.","Wähle deine Plattform.","Choisis ta plateforme.","Elige en qué juegas."],"Put a price from 1 to 1,000.":["Vul een prijs in van 1 tot 1.000.","Gib einen Preis von 1 bis 1.000 ein.","Indique un prix de 1 à 1 000.","Pon un precio de 1 a 1.000."],"Sending…":["Versturen…","Wird gesendet…","Envoi…","Enviando…"],"Sent! We'll answer here and in a Discord message.":["Verstuurd! We antwoorden hier en via een Discord-bericht.","Gesendet! Wir antworten hier und per Discord-Nachricht.","Envoyé ! On répond ici et par message Discord.","¡Enviada! Respondemos aquí y por mensaje de Discord."],"You already have 2 offers waiting. We'll answer those first.":["Je hebt al 2 biedingen open staan. Die beantwoorden we eerst.","Du hast schon 2 offene Angebote. Die beantworten wir zuerst.","Tu as déjà 2 offres en attente. On y répond d'abord.","Ya tienes 2 ofertas en espera. Primero responderemos a esas."],"That's enough offers for today. Try again tomorrow, or ask us on Discord.":["Dat is genoeg voor vandaag. Probeer het morgen opnieuw of vraag het op Discord.","Das reicht für heute. Versuch es morgen wieder oder frag uns auf Discord.","C'est assez pour aujourd'hui. Réessaie demain ou demande sur Discord.","Ya son bastantes por hoy. Prueba mañana o pregúntanos en Discord."],"We can't take custom orders for menus, cheats or keys.":["We nemen geen bestellingen aan voor menu's, cheats of keys.","Keine individuellen Bestellungen für Menüs, Cheats oder Keys.","Pas de commande sur mesure pour les menus, cheats ou clés.","No aceptamos pedidos de menús, trucos ni claves."],"Please leave out links.":["Laat links weg.","Bitte keine Links.","Sans liens, s'il te plaît.","Sin enlaces, por favor."],"That didn't send. Please try again, or ask us on Discord.":["Versturen lukte niet. Probeer het opnieuw of vraag het op Discord.","Das wurde nicht gesendet. Versuch es noch mal oder frag uns auf Discord.","L'envoi a échoué. Réessaie ou demande sur Discord.","No se envió. Inténtalo otra vez o pregúntanos en Discord."],"Your offers":["Jouw biedingen","Deine Angebote","Tes offres","Tus ofertas"],"Waiting for an answer":["Wacht op antwoord","Wartet auf Antwort","En attente de réponse","Esperando respuesta"],"Accepted until $1":["Geaccepteerd tot $1","Angenommen bis $1","Acceptée jusqu'au $1","Aceptada hasta el $1"],"Not accepted":["Niet geaccepteerd","Nicht angenommen","Refusée","No aceptada"],"Paid":["Betaald","Bezahlt","Payée","Pagada"],"Ran out of time. You can send it again.":["Verlopen. Je kunt het opnieuw sturen.","Abgelaufen. Du kannst es erneut senden.","Expirée. Tu peux la renvoyer.","Caducada. Puedes enviarla otra vez."],"Add to basket":["In mandje","In den Warenkorb","Ajouter au panier","Añadir a la cesta"],"In your basket":["In je mandje","Im Warenkorb","Dans ton panier","En tu cesta"],"Discounts don't apply to custom orders.":["Kortingen gelden niet voor bestellingen op maat.","Rabatte gelten nicht für individuelle Bestellungen.","Les réductions ne s'appliquent pas aux commandes sur mesure.","Los descuentos no se aplican a pedidos personalizados."]};for(var k in x)if(!has(TR,k))TR[k]=x[k]})();
+function offersSet(list,fresh){var k,id;for(id in LINKS)if(/^o_/.test(id)){delete LINKS[id];delete NO_CODE[id]}
+  OFFERS=list||[];for(k=0;k<OFFERS.length;k++){var o=OFFERS[k];if(o.s!=="accepted"||new Date().getTime()>=o.until)continue;id="o_"+o.id;LINKS[id]={name:"Custom order #"+o.id,GBP:{price:o.GBP,link:"#"},USD:{price:o.USD,link:"#"},EUR:{price:o.EUR,link:"#"},pc:false};NO_CODE[id]=1}
+  try{if(me&&OFFERS.length)localStorage.setItem("offers",JSON.stringify({who:me.id,list:OFFERS}));else localStorage.removeItem("offers")}catch(e){}
+  var gone=false;for(id in basket)if(/^o_/.test(id)&&!LINKS[id]){delete basket[id];gone=true}
+  if(fresh&&sheet.open&&!busy&&!$("shopping").hidden&&gone){if(sum().count)fill();else sheet.close()}
+  if(gone)save();else draw();offersDraw()}
+function offersPaid(){for(var k=0;k<OFFERS.length;k++)if(basket["o_"+OFFERS[k].id])OFFERS[k].s="paid";offersSet(OFFERS)}
+function offersGet(){if(me)job({kind:"offers"},function(r){if(me&&r&&r.offers)offersSet(r.offers,true)})}
+function offersDraw(){var yes=OFFERS.filter(function(o){return LINKS["o_"+o.id]&&!basket["o_"+o.id]}).length,k;
+  $("offer").hidden=!sheet.showModal||!window.fetch;$("offer").className=yes?"yes":"";$("offerh").textContent=t(yes?"Your offer was accepted!":"Want something else?");$("offerp").textContent=t(yes?"Add it to your basket to pay the price you asked for.":"Tell us what you need and the price you want to pay. We'll accept it or say no.");$("offergo").textContent=t(yes||OFFERS.length?"See my offers":"Make an offer");
+  $("oftitle").textContent=t("Custom order");$("ofsub").textContent=t("For Phasmophobia boosts. We'll answer here and on Discord. You only pay if we accept.");$("ofl1").textContent=t("What do you want?");$("oftext").placeholder=t("Like: 350 Levels and 2 Event Boards");$("ofcont").textContent=t("PlayStation or Xbox");$("ofl2").textContent=t("The price you want to pay");$("ofcur").setAttribute("aria-label","Currency");$("ofclose").textContent=t("Close");
+  $("ofsend").textContent=t(ofBusy?"Sending…":me?"Send my offer":"Log in with Discord to send it");$("ofsend").disabled=ofBusy;$("ofpc").setAttribute("aria-pressed",ofPlay==="pc");$("ofcon").setAttribute("aria-pressed",ofPlay==="con");$("ofmsg").textContent=ofSay?t(ofSay):"";$("ofmsg").className=ofGood?"good":"";
+  $("ofmine").hidden=!OFFERS.length;$("ofhead").textContent=t("Your offers");$("oflist").textContent="";
+  for(k=0;k<OFFERS.length;k++)(function(o){var li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("b"),c=document.createElement("small"),id="o_"+o.id,ok=!!LINKS[id],u=new Date(o.until||0);a.textContent=o.text;b.textContent=SIGN[o.cur]+o.price;
+    c.textContent=ok?t("Accepted until $1",day(u.getDate(),u.getMonth()+1)):t(o.s==="waiting"?"Waiting for an answer":o.s==="denied"?"Not accepted":o.s==="paid"?"Paid":"Ran out of time. You can send it again.");c.className=ok||o.s==="paid"?"yes":o.s==="denied"?"no":"";li.appendChild(a);li.appendChild(b);li.appendChild(c);
+    if(ok){var g=document.createElement("button");g.type="button";g.textContent=t(basket[id]?"In your basket":"Add to basket")+" · "+SIGN[cur]+LINKS[id][cur].price;g.onclick=function(){if(busy)return;basket[id]=1;save();offersDraw();$("offers").close();tally("1-added-a-boost","Added a boost");show()};li.appendChild(g)}
+    $("oflist").appendChild(li)})(OFFERS[k])}
+function offersOpen(){var d=$("offers");if(!d.showModal)return;$("ofcur").value=cur;ofSay="";ofGood=false;offersDraw();if(!d.open)d.showModal();offersGet()}
+function ofNote(s,good){ofSay=s;ofGood=!!good;offersDraw()}
+$("offergo").onclick=offersOpen;$("ofclose").onclick=function(){$("offers").close()};$("ofpc").onclick=function(){ofPlay="pc";offersDraw()};$("ofcon").onclick=function(){ofPlay="con";offersDraw()};
+$("ofform").onsubmit=function(e){e.preventDefault();if(ofBusy)return;var text=$("oftext").value.replace(/\s+/g," ").trim(),raw=$("ofprice").value.replace(/[^0-9.,]/g,"").replace(/[.,](?=\d{3}(\D|$))/g,"").replace(",","."),price=Math.round(Number(raw)*100)/100;
+  if(text.length<5)return ofNote("Tell us a bit more about what you want.");if(!ofPlay)return ofNote("Choose what you play on.");if(!(price>=1&&price<=1000))return ofNote("Put a price from 1 to 1,000.");
+  if(!me){try{localStorage.setItem("offerdraft",JSON.stringify({text:text,price:raw,cur:$("ofcur").value,play:ofPlay,at:new Date().getTime()}))}catch(x){}if(!busy)location.href=API+"/login";return}
+  ofBusy=true;ofNote("");job({kind:"offer",text:text,play:ofPlay,price:price,cur:$("ofcur").value},function(r){ofBusy=false;var s=r&&r.state;if(r&&r.offers)offersSet(r.offers,true);
+    if(s==="sent"){$("oftext").value="";$("ofprice").value="";tally("offer-sent","Sent a custom order");return ofNote("Sent! We'll answer here and in a Discord message.",true)}
+    ofNote(s==="waiting"?"You already have 2 offers waiting. We'll answer those first.":s==="today"?"That's enough offers for today. Try again tomorrow, or ask us on Discord.":s==="notsold"?"We can't take custom orders for menus, cheats or keys.":s==="links"?"Please leave out links.":"That didn't send. Please try again, or ask us on Discord.")})};
+// Back from logging in with an offer half typed: put it back. Accepted offers are remembered on this device so the basket keeps them.
+(function(){var x=null,d=null,b;try{x=JSON.parse(localStorage.getItem("offers")||"null");d=JSON.parse(localStorage.getItem("offerdraft")||"null");b=JSON.parse(localStorage.getItem("basket")||"{}")}catch(e){}
+  if(me&&x&&x.who===me.id&&Array.isArray(x.list)){offersSet(x.list);for(var k in b||{})if(/^o_/.test(k)&&LINKS[k]&&b[k]>0)basket[k]=1;draw();offersDraw();if(x.list.some(function(o){return o.s==="waiting"||o.s==="accepted"}))setTimeout(offersGet,2500)}else offersDraw();
+  onlang.push(offersDraw);
+  if(me&&d){try{localStorage.removeItem("offerdraft")}catch(e){}if(new Date().getTime()-d.at<36e5){$("oftext").value=String(d.text||"").slice(0,300);$("ofprice").value=String(d.price||"");ofPlay=d.play==="con"?"con":"pc";setTimeout(function(){offersOpen();if(SIGN[d.cur])$("ofcur").value=d.cur},400);return}}
+  if(/[?&]offers(=|&|$)/.test(location.search))setTimeout(offersOpen,700)})();
 // Personal discount link from our Discord. See tiktok-shop/source/member.js.
 function member(tok,fresh){
   function bad(){try{localStorage.removeItem("mine")}catch(e){}if(fresh){var say=function(){$("mynote").textContent=t("That discount link has ended or doesn't work in this browser. Press My website discount in our Discord to get a new one.")};say();onlang.push(say);$("mynote").hidden=false}}
