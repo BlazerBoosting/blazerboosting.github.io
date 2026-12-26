@@ -173,9 +173,14 @@
   ]
  },
  "vouches": {
-  "count": 556,
-  "shown": 340,
+  "count": 557,
+  "shown": 341,
   "latest": [
+   {
+    "text": "Very good service,they were cooperative and extremely fast. 100% recommend",
+    "month": "2026-12",
+    "at": "2026-12-26T17:09"
+   },
    {
     "text": "Blazer 150+ lvl giveaway, muy rápido, amables y pacientes, excelente servicio!",
     "month": "2026-12",
@@ -229,11 +234,6 @@
     "month": "2026-10",
     "at": "2026-10-24T08:45",
     "rating": 5
-   },
-   {
-    "text": "Absolute legends. Quick, fast and friendly. Will be back!",
-    "month": "2026-10",
-    "at": "2026-10-11T10:57"
    }
   ]
  },
