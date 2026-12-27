@@ -181,9 +181,15 @@
   ]
  },
  "vouches": {
-  "count": 557,
-  "shown": 341,
+  "count": 558,
+  "shown": 342,
   "latest": [
+   {
+    "text": "Extremely fast service! VII prestige to XX - 100. W 10 min! Good gw! Recommended!",
+    "month": "2026-12",
+    "at": "2026-12-27T13:34",
+    "rating": 5
+   },
    {
     "text": "Very good service,they were cooperative and extremely fast. 100% recommend",
     "month": "2026-12",
@@ -236,12 +242,6 @@
     "text": "Blazer came through again showed love again and was quick again! appreciate it always good business",
     "month": "2026-12",
     "at": "2026-12-19T14:40",
-    "rating": 5
-   },
-   {
-    "text": "Absolutely amazing. Fast, friendly, know what they're doing. Genuinley the best service out there. 10/10.",
-    "month": "2026-10",
-    "at": "2026-10-24T08:45",
     "rating": 5
    }
   ]
