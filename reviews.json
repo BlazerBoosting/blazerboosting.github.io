@@ -10,16 +10,20 @@
   }
  ],
  "ratings": {
-  "count": 362,
+  "count": 363,
   "average": 4.99,
   "stars": [
-   360,
+   361,
    1,
    0,
    0,
    1
   ],
   "latest": [
+   {
+    "rating": 5,
+    "date": "2027-01-01"
+   },
    {
     "rating": 5,
     "date": "2026-12-28"
@@ -31,10 +35,6 @@
    {
     "rating": 5,
     "date": "2026-12-26"
-   },
-   {
-    "rating": 5,
-    "date": "2026-12-25"
    },
    {
     "rating": 5,
@@ -187,7 +187,8 @@
    {
     "text": "Good service fast and easy 100% recommend",
     "month": "2027-01",
-    "at": "2027-01-01T05:57"
+    "at": "2027-01-01T05:57",
+    "rating": 5
    },
    {
     "text": "Extremely goated service, quick and effective. 100% recommend 💯💯💯",
