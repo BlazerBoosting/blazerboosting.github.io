@@ -181,9 +181,14 @@
   ]
  },
  "vouches": {
-  "count": 559,
-  "shown": 343,
+  "count": 560,
+  "shown": 344,
   "latest": [
+   {
+    "text": "Good service fast and easy 100% recommend",
+    "month": "2027-01",
+    "at": "2027-01-01T05:57"
+   },
    {
     "text": "Extremely goated service, quick and effective. 100% recommend 💯💯💯",
     "month": "2026-12",
@@ -235,12 +240,6 @@
     "text": "Blazer was surprised with the very quick order, bro is the goat",
     "month": "2026-12",
     "at": "2026-12-19T20:38",
-    "rating": 5
-   },
-   {
-    "text": "Blazer appreciate the board and levels always coming through for everyone like a champ",
-    "month": "2026-12",
-    "at": "2026-12-19T15:32",
     "rating": 5
    }
   ]
